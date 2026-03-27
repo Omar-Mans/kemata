@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { User } from '@supabase/supabase-js'
+import { User, AuthChangeEvent, Session } from '@supabase/supabase-js'
 interface NavbarProps {
   onLoginClick?: () => void
   onSignupClick?: () => void
@@ -41,11 +41,15 @@ export default function Navbar({
     setTheme(savedTheme)
     document.documentElement.setAttribute('data-theme', savedTheme)
 
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user)
-    })
+    const fetchUser = async () => {
+      const { data } = await supabase.auth.getUser()
+      if (data?.user) {
+        setUser(data.user)
+      }
+    }
+    fetchUser()
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       setUser(session?.user ?? null)
     })
 
