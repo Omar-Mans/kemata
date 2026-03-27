@@ -1,122 +1,158 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import ChatWidget from '@/components/ChatWidget'
-import TripModal from '@/components/TripModal'
+import AuthModals from '@/components/AuthModals'
+import { useState } from 'react'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 export default function HomePage() {
-  const [showChat, setShowChat] = useState(false)
-  const [showTripModal, setShowTripModal] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [signupOpen, setSignupOpen] = useState(false)
+  const { t } = useLanguage()
 
   return (
-    <main style={{ background: 'var(--gradient-hero)', minHeight: '100vh' }}>
-      <Navbar />
+    <>
+      <Navbar onLoginClick={() => setLoginOpen(true)} onSignupClick={() => setSignupOpen(true)} />
 
-      {/* HERO SECTION */}
-      <section style={{
-        minHeight: '100vh', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-        padding: '120px 40px 80px', position: 'relative', overflow: 'hidden',
-      }}>
-        {/* Background decorators */}
-        <div style={{
-          position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px',
-          borderRadius: '50%', background: 'radial-gradient(circle, rgba(200,169,110,0.08) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }} />
-        <div style={{
-          position: 'absolute', bottom: '20%', right: '10%', width: '400px', height: '400px',
-          borderRadius: '50%', background: 'radial-gradient(circle, rgba(233,69,96,0.06) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }} />
-
-        <div className="animate-slide-up" style={{ maxWidth: '800px' }}>
-          <div style={{
-            display: 'inline-block', padding: '6px 20px', borderRadius: '50px',
-            background: 'rgba(200,169,110,0.1)', border: '1px solid rgba(200,169,110,0.3)',
-            fontSize: '13px', color: 'var(--primary)', marginBottom: '24px', letterSpacing: '1px',
-          }}>
-            🏛️ AI-Powered Egypt Travel
-          </div>
-          <h1 style={{ fontSize: 'clamp(48px, 8vw, 88px)', fontWeight: 800, lineHeight: 1.1, marginBottom: '24px' }}>
-            Discover Egypt
-            <br />
-            <span className="text-gold-gradient">Like Never Before</span>
+      {/* Hero Section */}
+      <section id="home" className="hero">
+        <div className="hero-overlay"></div>
+        <div className="container hero-content">
+          <h1 className="hero-title">
+            {t('hero_title_1')} <span className="highlight">{t('hero_title_highlight')}</span>
           </h1>
-          <p style={{ fontSize: '18px', color: 'var(--text-secondary)', maxWidth: '560px', margin: '0 auto 40px', lineHeight: 1.7 }}>
-            AI-powered trip planning, real-time smart maps, and authentic souvenir marketplace — all in one place.
+          <p className="hero-subtitle">
+            {t('hero_subtitle')}
           </p>
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn-gold" onClick={() => setShowTripModal(true)}
-              style={{ padding: '14px 36px', fontSize: '16px' }}>
-              <i className="fas fa-magic" style={{ marginRight: '8px' }} />
-              Generate My Trip
-            </button>
-            <button className="btn-outline" onClick={() => setShowChat(true)}
-              style={{ padding: '14px 36px', fontSize: '16px' }}>
-              <i className="fas fa-robot" style={{ marginRight: '8px' }} />
-              Ask SAWAH AI
-            </button>
+          <div className="hero-buttons">
+            <a href="/dashboard" className="btn btn-primary btn-large">
+              {t('hero_btn_start')} <i className="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="#features" className="btn btn-outline btn-large">
+              {t('hero_btn_features')}
+            </a>
+          </div>
+        </div>
+        <div className="hero-pattern"></div>
+      </section>
+
+      {/* Features We Provide */}
+      <section id="features" className="section features">
+        <div className="container">
+          <div className="section-header">
+            <h2 className="section-title">{t('features_title')}</h2>
+            <p className="section-desc">
+              {t('features_desc')}
+            </p>
+          </div>
+
+          <div className="features-grid">
+            <div className="feature-card glass-card">
+              <div className="icon-wrapper">
+                <i className="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <h3>{t('feat_ai_title')}</h3>
+              <p>{t('feat_ai_desc')}</p>
+            </div>
+
+            <div className="feature-card glass-card">
+              <div className="icon-wrapper">
+                <i className="fa-solid fa-user-shield"></i>
+              </div>
+              <h3>{t('feat_guides_title')}</h3>
+              <p>{t('feat_guides_desc')}</p>
+            </div>
+
+            <div className="feature-card glass-card">
+              <div className="icon-wrapper">
+                <i className="fa-solid fa-robot"></i>
+              </div>
+              <h3>{t('feat_bot_title')}</h3>
+              <p>{t('feat_bot_desc')}</p>
+            </div>
+
+            <div className="feature-card glass-card">
+              <div className="icon-wrapper">
+                <i className="fa-solid fa-tags"></i>
+              </div>
+              <h3>{t('feat_price_title')}</h3>
+              <p>{t('feat_price_desc')}</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FEATURES SECTION */}
-      <section style={{ padding: '80px 40px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-          <h2 style={{ fontSize: '40px', fontWeight: 700, marginBottom: '16px' }}>
-            Everything You Need for <span className="text-gold-gradient">Egypt</span>
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '16px' }}>Four powerful features, one seamless experience.</p>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
-          {[
-            { icon: 'fas fa-robot', title: 'AI Chatbot', desc: 'Ask anything about Egypt — prices, safety tips, culture, hidden gems. Powered by Llama 3.3.', color: '#667eea' },
-            { icon: 'fas fa-map-marked-alt', title: 'Trip Generator', desc: 'Get a full multi-day itinerary tailored to your budget, interests, and travel pace.', color: '#c8a96e' },
-            { icon: 'fas fa-map', title: 'Smart Map', desc: 'Real-time map with nearby restaurants, hospitals, hotels, and police stations.', color: '#48bb78' },
-            { icon: 'fas fa-shopping-bag', title: 'Souvenir Market', desc: 'Authentic Egyptian souvenirs — papyrus, alabaster, cotton, and more.', color: '#e94560' },
-          ].map((feature) => (
-            <div key={feature.title} className="glass"
-              style={{ padding: '32px', transition: 'all 0.3s ease', cursor: 'default' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = '0 16px 40px rgba(0,0,0,0.4)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none' }}>
-              <div style={{
-                width: '56px', height: '56px', borderRadius: '16px',
-                background: `${feature.color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                marginBottom: '20px',
-              }}>
-                <i className={feature.icon} style={{ fontSize: '24px', color: feature.color }} />
-              </div>
-              <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>{feature.title}</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.7 }}>{feature.desc}</p>
-            </div>
-          ))}
+      <div className="section-divider"></div>
+
+      {/* Who We Are */}
+      <section id="about" className="section about">
+        <div className="container about-container">
+          <div className="about-content">
+            <h2 className="section-title">{t('about_title')}</h2>
+            <p>
+              {t('about_desc_1')}
+            </p>
+            <p>
+              {t('about_desc_2')}
+            </p>
+            <a href="#contacts" className="btn btn-secondary mt-4">
+              {t('about_btn')} <i className="fa-solid fa-chevron-right ml-2"></i>
+            </a>
+          </div>
+          <div className="about-image glass-card">
+            {/* Using the original asset image from the PHP project */}
+            <img src="/assets/guides/pexels-axp-photography-500641970-18991571.jpg" alt="" />
+          </div>
         </div>
       </section>
 
-      {/* FLOATING CHAT BUTTON */}
-      <button
-        onClick={() => setShowChat(!showChat)}
-        className="animate-glow"
-        style={{
-          position: 'fixed', bottom: '32px', right: '32px', zIndex: 999,
-          width: '60px', height: '60px', borderRadius: '50%',
-          background: 'var(--gradient-gold)', border: 'none', cursor: 'pointer',
-          boxShadow: 'var(--shadow-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'transform 0.3s ease',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.1)')}
-        onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}>
-        <i className={`fas ${showChat ? 'fa-times' : 'fa-robot'}`} style={{ fontSize: '22px', color: '#0a0a1a' }} />
-      </button>
+      {/* Footer */}
+      <footer className="footer">
+        <div className="container footer-container">
+          <div className="footer-brand">
+            <h2 className="logo" style={{ marginBottom: '1rem' }}>
+              SAWAH <i className="fa-solid fa-pyramid"></i>
+            </h2>
+            <p>{t('hero_subtitle')}</p>
+            <div className="social-links mt-4">
+              <a href="#"><i className="fa-brands fa-facebook"></i></a>
+              <a href="#"><i className="fa-brands fa-instagram"></i></a>
+              <a href="#"><i className="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
 
-      {/* CHAT WIDGET */}
-      {showChat && <ChatWidget onClose={() => setShowChat(false)} />}
-
-      {/* TRIP MODAL */}
-      {showTripModal && <TripModal onClose={() => setShowTripModal(false)} />}
-    </main>
+          <div className="footer-links">
+            <div className="link-group">
+              <h4>Quick Links</h4>
+              <ul>
+                <li><a href="#home">{t('nav_home')}</a></li>
+                <li><a href="#features">{t('nav_features')}</a></li>
+                <li><a href="#about">{t('nav_about')}</a></li>
+              </ul>
+            </div>
+            <div className="link-group" id="contacts">
+              <h4>{t('nav_contact')}</h4>
+              <ul>
+                <li><i className="fa-solid fa-envelope mr-2"></i> support@sawah.com</li>
+                <li><i className="fa-solid fa-phone mr-2"></i> +20 123 456 7890</li>
+                <li><i className="fa-solid fa-location-dot mr-2"></i> Cairo, Egypt</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <p>&copy; 2026 SAWAH. All rights reserved.</p>
+        </div>
+      </footer>
+      
+      {/* Auth Modals for Login/Signup in place of redirects */}
+      <AuthModals  
+        loginOpen={loginOpen} 
+        signupOpen={signupOpen} 
+        setLoginOpen={setLoginOpen} 
+        setSignupOpen={setSignupOpen} 
+      />
+    </>
   )
 }
+
