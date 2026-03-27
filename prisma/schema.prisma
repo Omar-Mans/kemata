@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  name            String
+  email           String    @unique
+  password        String
+  primaryLanguage String    @default("en")
+  country         String
+  lastLogin       DateTime?
+  createdAt       DateTime  @default(now())
+  trips           Trip[]
+}
+
+model Trip {
+  id          Int      @id @default(autoincrement())
+  userId      Int?
+  title       String?
+  destination String   @default("Egypt")
+  startDate   DateTime?
+  endDate     DateTime?
+  duration    Int?
+  budget      Decimal  @default(0)
+  status      String   @default("planned")
+  tripData    Json?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Guide {
+  id          Int      @id @default(autoincrement())
+  name        String
+  rating      Decimal  @default(5.0)
+  languages   String?
+  description String?
+  imageUrl    String?
+}
+
+model Souvenir {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String?
+  price       Decimal?
+  imageUrl    String   @default("")
+  description String?
+}
