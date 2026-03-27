@@ -1,9 +1,19 @@
 import Navbar from '@/components/Navbar'
 import { createClient } from '@/utils/supabase/server'
 
+interface Souvenir {
+  id: number | string
+  name: string
+  category: string
+  price: number | string
+  description?: string
+  imageUrl?: string
+}
+
 export default async function MarketplacePage() {
   const supabase = await createClient()
-  const { data: souvenirs } = await supabase.from('souvenirs').select('*')
+  const { data } = await supabase.from('souvenirs').select('*')
+  const souvenirs = data as Souvenir[]
 
   return (
     <main className="min-h-screen bg-[var(--gradient-hero)] pt-24 pb-12 px-6">
@@ -19,7 +29,7 @@ export default async function MarketplacePage() {
           </div>
           
           <div className="flex gap-2">
-            {['All', 'Handcrafts', 'Textiles', 'Spices'].map(cat => (
+            {['All', 'Handcrafts', 'Textiles', 'Handicrafts'].map(cat => (
               <button key={cat} className={`px-4 py-2 rounded-full text-xs font-bold glass ${cat === 'All' ? 'text-primary' : 'text-secondary'}`}>
                 {cat}
               </button>
@@ -28,7 +38,7 @@ export default async function MarketplacePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {souvenirs?.map((item) => (
+          {souvenirs?.map((item: Souvenir) => (
             <div key={item.id} className="glass group overflow-hidden flex flex-col transition-all hover:translate-y-[-8px]">
               <div className="h-64 bg-white/5 relative flex items-center justify-center overflow-hidden">
                 <i className={`fas ${
