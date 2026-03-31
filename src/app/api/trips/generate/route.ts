@@ -1,166 +1,189 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/utils/supabase/server'
+import placesDb from '@/data/sawah_places.json'
 
 export const runtime = 'edge'
 
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-
 const LANG_NAMES: Record<string, string> = {
-  en: 'English', ar: 'Arabic', fr: 'French',
-  de: 'German', es: 'Spanish', it: 'Italian',
-  ru: 'Russian', zh: 'Chinese',
+  en: 'English', ar: 'Arabic', fr: 'French', de: 'German', es: 'Spanish', it: 'Italian',
 }
 
-const ACTIVITIES_POOL: Record<string, Array<{title: string, desc: string, price: number, link: string, img: string, city: string}>> = {
-  History: [
-    { title: 'Pyramids of Giza & Sphinx', desc: 'The only remaining Wonder of the Ancient World.', price: 540, link: 'https://egymonuments.com/details/Pyramids', img: '/assets/pyramids.jpg', city: 'Cairo' },
-    { title: 'Grand Egyptian Museum (GEM)', desc: 'Home to the complete Tutankhamun collection.', price: 1200, link: 'https://visit-gem.com/', img: '/assets/gem.jpg', city: 'Cairo' },
-    { title: 'Citadel of Saladin', desc: 'Medieval Islamic fortification and Mosque of Muhammad Ali.', price: 450, link: '', img: '/assets/citadel.jpg', city: 'Cairo' },
-    { title: 'Egyptian Museum (Tahrir)', desc: 'The historic museum of Egyptian antiquities.', price: 300, link: '', img: '/assets/museum_tahrir.jpg', city: 'Cairo' },
-    { title: 'Valley of the Kings (Luxor)', desc: 'Royal tombs of the New Kingdom pharaohs.', price: 600, link: '', img: '/assets/luxor_valley.jpg', city: 'Luxor' },
-  ],
-  Beach: [
-    { title: 'Ras Mohammed National Park', desc: 'World-class snorkeling and diving.', price: 150, link: '', img: '/assets/ras_mohammed.jpg', city: 'Sharm' },
-    { title: 'Naama Bay Relaxation', desc: 'Sandy beaches and vibrant nightlife.', price: 0, link: '', img: '/assets/naama.jpg', city: 'Sharm' },
-    { title: 'Giftun Island Excursion', desc: 'Boat trip to the pristine Orange Bay.', price: 800, link: '', img: '/assets/giftun.jpg', city: 'Hurghada' },
-    { title: 'Dahab Blue Hole', desc: 'Legendary diving spot for adventure seekers.', price: 200, link: '', img: '/assets/blue_hole.jpg', city: 'Dahab' },
-  ],
-  Adventure: [
-    { title: 'White Desert Safari', desc: 'Camping under the stars in alien landscapes.', price: 2500, link: '', img: '/assets/white_desert.jpg', city: 'Farafra' },
-    { title: 'Siwa Oasis Trek', desc: 'Explore the Oracle Temple and salt lakes.', price: 1000, link: '', img: '/assets/siwa.jpg', city: 'Siwa' },
-    { title: 'Nile Kayaking', desc: 'Paddle through the heart of Cairo.', price: 400, link: '', img: '/assets/kayak.jpg', city: 'Cairo' },
-  ],
-}
-
-function generateMockTrip(days: number, interest: string, travelers: string, budget: string, pace: string) {
-  const pool = ACTIVITIES_POOL[interest] || ACTIVITIES_POOL.History
-  const generalPool = [
-    { title: 'Khan el-Khalili Bazaar', desc: 'Shopping for authentic souvenirs and spices.', price: 0, city: 'Cairo' },
-    { title: 'Al-Azhar Park Sunset', desc: 'Panoramic views of Islamic Cairo.', price: 50, city: 'Cairo' },
-    { title: 'Felucca Ride at Sunset', desc: 'Traditional sailboat on the Nile.', price: 300, city: 'Cairo' },
-  ]
-
-  const itemsPerDay = pace === 'Relaxed' ? 1 : pace === 'Busy' ? 3 : 2
-  const itinerary = []
-  let poolIndex = 0
-
-  for (let i = 1; i <= days; i++) {
-    const activities = []
-    const act = pool[poolIndex % pool.length]
-    const adjustedAct = { ...act }
-
-    if (budget === 'Luxury') { adjustedAct.desc += ' (Private Guide)'; adjustedAct.price *= 2 }
-    if (budget === 'Economy') { adjustedAct.desc += ' (Group Ticket)'; adjustedAct.price = Math.round(adjustedAct.price * 0.8) }
-
-    activities.push(adjustedAct)
-    poolIndex++
-
-    if (itemsPerDay >= 2) {
-      const genAct = generalPool[(i - 1) % generalPool.length]
-      activities.push(genAct)
-    }
-    if (itemsPerDay >= 3 && pool[(poolIndex) % pool.length]?.city === act.city) {
-      activities.push(pool[poolIndex % pool.length])
-      poolIndex++
-    }
-
-    itinerary.push({ day_num: i, title: `Day ${i}: ${act.city} Discovery`, activities })
-  }
-
-  const budgetVal = budget === 'Luxury' ? 5000 * days : budget === 'Standard' ? 2000 * days : 1000 * days
-
-  return {
-    trip_id: `trip_${Date.now()}`,
-    title: `${days}-Day ${budget} ${interest} Trip in Egypt`,
-    meta: { days, travelers, budget, pace },
-    days: itinerary,
-    totalBudget: budgetVal,
-  }
+// Haversine distance for Geolocation Sorting
+function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
+  const R = 6371; // km
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { days = 3, interest = 'History', travelers = 'Solo', budget = 'Standard', pace = 'Moderate', lang = 'en' } = await request.json()
-    const apiKey = process.env.GROQ_API_KEY
-    const targetLang = LANG_NAMES[lang] || 'English'
+    const payload = await request.json()
+    const { 
+      days = 3, 
+      cities = ['Cairo'], 
+      nationality = 'Foreigner',
+      adults = 1,
+      students = 0,
+      children = 0,
+      budgetLevel = 'Standard', 
+      interests = ['History'], 
+      pace = 'Balanced', 
+      accommodationLevel = 4,
+      lang = 'en'
+    } = payload
 
-    let tripData = null
+    const isArabic = lang === 'ar'
+    const totalTravelers = adults + students + children;
 
-    // Try Groq AI first
-    if (apiKey) {
-      try {
-        const prompt = `Act as an expert Egypt travel planner. Create a highly detailed itinerary for a ${days}-day trip.
-Traveler: ${travelers}. Budget: ${budget}. Interests: ${interest}. Pace: ${pace}.
-Target Language: ${targetLang} (Translate ALL output to this language).
+    // ==========================================
+    // Phase 2: Filtering Engine
+    // ==========================================
+    let filteredPlaces = placesDb.filter(place => cities.includes(place.city));
 
-CRITICAL RULES:
-1. GEOGRAPHIC FEASIBILITY: All activities in a single day MUST be in the same city or within 1 hour travel.
-2. PRICES: Provide realistic estimated prices in EGP.
+    // ==========================================
+    // Phase 3: Interest Scoring (0-100)
+    // ==========================================
+    let scoredPlaces = filteredPlaces.map(place => {
+      let score = 0;
+      const adultPrice = nationality === 'Egyptian' ? place.price_eg_adult : place.price_fr_adult;
 
-Output MUST be a valid JSON object ONLY with this structure:
-{"title": "String","meta": {"days": ${days}, "travelers": "${travelers}", "budget": "${budget}", "pace": "${pace}"},"days": [{"day_num": 1,"title": "Day 1: Title","activities": [{"title": "Activity Name","desc": "Description","price": 0,"link": "optional","img": "/assets/pyramids.jpg"}]}]}
-Return ONLY the JSON.`
+      if (interests.includes(place.category) || interests.includes('Culture')) {
+         score += 50; 
+      }
+      if (['Cairo', 'Giza', 'Luxor', 'Aswan'].includes(place.city)) score += 20; // Historic weight
+      if (budgetLevel === 'Economy' && adultPrice > (nationality === 'Egyptian' ? 50 : 500)) score -= 30; 
+      return { ...place, score, adultPrice }
+    }).sort((a, b) => b.score - a.score); // Priority Queue
 
-        const res = await fetch(GROQ_API_URL, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            messages: [{ role: 'user', content: prompt }],
-            temperature: 0.6,
-            response_format: { type: 'json_object' },
-          }),
-        })
+    // ==========================================
+    // Phase 4: Time-Boxed Scheduling 
+    // ==========================================
+    const maxHoursPerDay = pace === 'Relaxed' ? 4 : pace === 'Balanced' ? 6 : 8;
+    
+    let currentDayIndex = 1;
+    const itinerary = [];
+    let unassignedPlaces = [...scoredPlaces];
 
-        if (res.ok) {
-          const groqData = await res.json()
-          const content = groqData?.choices?.[0]?.message?.content
-          if (content) {
-            const parsed = JSON.parse(content)
-            if (parsed?.days) {
-              tripData = { ...parsed, trip_id: `trip_${Date.now()}` }
-            }
-          }
+    // Allocate selected cities proportionally across available days
+    while (currentDayIndex <= days) {
+      // Pick the highest scored place to anchor the day's city
+      if (unassignedPlaces.length === 0) break;
+      
+      const anchor = unassignedPlaces.shift()!;
+      let dailyHours = anchor.estimated_duration_hrs;
+      const dailyActivities = [];
+      
+      const getPriceBreakdown = (place: any) => {
+        const adPrice = nationality === 'Egyptian' ? place.price_eg_adult : place.price_fr_adult;
+        const stPrice = nationality === 'Egyptian' ? place.price_eg_student : place.price_fr_student;
+        return {
+          adultsCount: adults,
+          adultPrice: adPrice,
+          studentsCount: students,
+          studentPrice: stPrice,
+          total: (adults * adPrice) + (students * stPrice)
+        };
+      }
+
+      const breakdown = getPriceBreakdown(anchor);
+
+      // Standardize activity format
+      dailyActivities.push({
+        title: anchor.name,
+        desc: isArabic ? `أنشطة ممتعة تتضمن زيارة المعالم التاريخية في ${anchor.district}` : `An immersive experience in ${anchor.district}`,
+        price: breakdown.total,
+        priceDetail: breakdown,
+        city: anchor.city,
+        lat: anchor.lat,
+        lng: anchor.lng,
+        category: anchor.category
+      });
+
+      // Fill the rest of the day with proximity-driven places from the SAME city
+      for (let i = unassignedPlaces.length - 0; i >= 0; i--) {
+        const candidate = unassignedPlaces[i];
+        if (candidate && candidate.city === anchor.city && (dailyHours + candidate.estimated_duration_hrs <= maxHoursPerDay)) {
+          dailyHours += candidate.estimated_duration_hrs;
+          const candBreakdown = getPriceBreakdown(candidate);
+          dailyActivities.push({
+            title: candidate.name,
+            desc: isArabic ? `جولة سياحية غنية بالثقافة` : `A rich cultural exploration`,
+            price: candBreakdown.total,
+            priceDetail: candBreakdown,
+            city: candidate.city,
+            lat: candidate.lat,
+            lng: candidate.lng,
+            category: candidate.category
+          });
+          unassignedPlaces.splice(i, 1); // Remove from pool
         }
-      } catch (e) {
-        console.error('Groq error, using fallback:', e)
       }
-    }
 
-    // Fallback to mock generator
-    if (!tripData) {
-      tripData = generateMockTrip(days, interest, travelers, budget, pace)
-    }
-
-    // Save to Supabase
-    try {
-      const supabase = await createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-
-      const { data: savedTrip } = await supabase.from('trips').insert({
-        user_id: user?.id || null,
-        title: tripData.title,
-        destination: 'Egypt',
-        start_date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-        end_date: new Date(Date.now() + days * 86400000).toISOString().split('T')[0],
-        duration: days,
-        budget: tripData.totalBudget || 0,
-        status: 'planned',
-        trip_data: tripData,
-      }).select().single()
-
-      if (savedTrip) {
-        return NextResponse.json({ status: 'success', trip_id: savedTrip.id, data: tripData })
+      // ==========================================
+      // Phase 5: Route Optimizer (Geographic Sort)
+      // ==========================================
+      // Start sorted from the Anchor, pick closest next point
+      const sortedActivities = [dailyActivities[0]];
+      let remaining = dailyActivities.slice(1);
+      
+      while (remaining.length > 0) {
+        let lastLoc = sortedActivities[sortedActivities.length - 1];
+        remaining.sort((a, b) => getDistance(lastLoc.lat, lastLoc.lng, a.lat, a.lng) - getDistance(lastLoc.lat, lastLoc.lng, b.lat, b.lng));
+        sortedActivities.push(remaining.shift()!);
       }
-    } catch (dbErr) {
-      console.error('DB save error:', dbErr)
+
+      itinerary.push({ 
+        day_num: currentDayIndex, 
+        title: isArabic ? `اليوم ${currentDayIndex}: استكشاف ${anchor.city}` : `Day ${currentDayIndex}: ${anchor.city} Discovery`, 
+        activities: sortedActivities 
+      });
+
+      currentDayIndex++;
     }
 
-    // Return data even if DB fails
-    return NextResponse.json({ status: 'success', trip_id: tripData.trip_id, data: tripData })
+    // Fill empty days if places ran out early (just mock rest days)
+    while (currentDayIndex <= days) {
+      itinerary.push({
+        day_num: currentDayIndex,
+        title: isArabic ? `اليوم ${currentDayIndex}: يوم حر للاسترخاء` : `Day ${currentDayIndex}: Free Relaxation Day`,
+        activities: [{
+          title: isArabic ? 'استرخاء وتسوق حر' : 'Local Shopping & Relaxation',
+          desc: isArabic ? 'استمتع بوقتك في استكشاف الفندق أو النزول للتمشية الحرة.' : 'Enjoy walking around or relaxing at the hotel.',
+          price: 0, city: cities[0] || 'Cairo', lat: 30, lng: 31
+        }]
+      });
+      currentDayIndex++;
+    }
 
-  } catch (error) {
-    console.error('Trip generator error:', error)
-    return NextResponse.json({ status: 'error', message: 'Failed to generate trip' }, { status: 500 })
+    // ==========================================
+    // Phase 6: Budget Calculator
+    // ==========================================
+    let actsTotal = 0;
+    itinerary.forEach(day => day.activities.forEach(act => actsTotal += act.price));
+
+    // Hotel Calc: (1000 EGP * 3 Stars, 2000 * 4 Stars, 4000 * 5 Stars)
+    // Multiplied by number of rooms needed approximately
+    const roomsNeeded = Math.ceil(totalTravelers / 2) || 1;
+    const hotelDaily = accommodationLevel === 5 ? 4000 : accommodationLevel === 4 ? 2000 : 1000;
+    const finalTotalBudget = actsTotal + (hotelDaily * roomsNeeded * days);
+
+    const travelersLabel = `${totalTravelers} ${isArabic ? 'مسافرين' : 'Travelers'} (${nationality})`;
+
+    const tripData = {
+      trip_id: `sawah_ai_${Date.now()}`,
+      title: isArabic ? `رحلة ${days} أيام إلى ${cities.join(' و ')}` : `${days}-Day Excursion to ${cities.join(' & ')}`,
+      meta: { days, travelers: travelersLabel, budget: budgetLevel, pace, nationality, adults, students, children },
+      days: itinerary,
+      totalBudget: finalTotalBudget,
+    };
+
+    return NextResponse.json({ status: 'success', data: tripData });
+    
+  } catch (error: any) {
+    console.error('Sawah Analytical Engine Error:', error);
+    return NextResponse.json({ status: 'error', message: error.message }, { status: 500 });
   }
 }

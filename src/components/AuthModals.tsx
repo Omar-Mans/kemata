@@ -22,7 +22,7 @@ export default function AuthModals({ loginOpen, signupOpen, setLoginOpen, setSig
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
+  const [supabase] = useState(() => createClient())
   const { t } = useLanguage()
 
   const handleLogin = async (e: React.FormEvent) => {

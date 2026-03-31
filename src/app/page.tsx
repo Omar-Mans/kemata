@@ -2,13 +2,27 @@
 
 import Navbar from '@/components/Navbar'
 import AuthModals from '@/components/AuthModals'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client'
 
 export default function HomePage() {
   const [loginOpen, setLoginOpen] = useState(false)
   const [signupOpen, setSignupOpen] = useState(false)
   const { t } = useLanguage()
+  const [supabase] = useState(() => createClient())
+  const router = useRouter()
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data } = await supabase.auth.getUser()
+      if (data?.user) {
+        router.push('/dashboard')
+      }
+    }
+    checkUser()
+  }, [router, supabase])
 
   return (
     <>
@@ -115,9 +129,9 @@ export default function HomePage() {
             </h2>
             <p>{t('hero_subtitle')}</p>
             <div className="social-links mt-4">
-              <a href="#"><i className="fa-brands fa-facebook"></i></a>
-              <a href="#"><i className="fa-brands fa-instagram"></i></a>
-              <a href="#"><i className="fa-brands fa-linkedin"></i></a>
+              <a href="https://www.facebook.com/profile.php?id=61586514710485"><i className="fa-brands fa-facebook"></i></a>
+              <a href="https://www.instagram.com/saww.ah/?hl=en"><i className="fa-brands fa-instagram"></i></a>
+              <a href="https://www.linkedin.com/company/sawah-egypt/about/"><i className="fa-brands fa-linkedin"></i></a>
             </div>
           </div>
 
@@ -144,13 +158,13 @@ export default function HomePage() {
           <p>&copy; 2026 SAWAH. All rights reserved.</p>
         </div>
       </footer>
-      
+
       {/* Auth Modals for Login/Signup in place of redirects */}
-      <AuthModals  
-        loginOpen={loginOpen} 
-        signupOpen={signupOpen} 
-        setLoginOpen={setLoginOpen} 
-        setSignupOpen={setSignupOpen} 
+      <AuthModals
+        loginOpen={loginOpen}
+        signupOpen={signupOpen}
+        setLoginOpen={setLoginOpen}
+        setSignupOpen={setSignupOpen}
       />
     </>
   )

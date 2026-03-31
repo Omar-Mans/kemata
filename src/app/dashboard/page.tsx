@@ -1,7 +1,8 @@
 import Navbar from '@/components/Navbar'
+import Sidebar from '@/components/Sidebar'
+import FloatingChat from '@/components/FloatingChat'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import FloatingChat from '@/components/FloatingChat'
 import DashboardClient from './DashboardClient'
 
 export default async function DashboardPage() {
@@ -19,10 +20,13 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <>
+    <div className="dashboard-layout">
       <Navbar isDashboard={true} />
-      <DashboardClient user={user} trips={trips || []} />
+      <Sidebar />
+      <div className="dashboard-main">
+        <DashboardClient user={user} trips={trips || []} />
+      </div>
       <FloatingChat />
-    </>
+    </div>
   )
 }

@@ -157,7 +157,7 @@ img {
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 1000;
+  z-index: 3000;
   background: var(--color-navbar);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-gold-primary);
@@ -751,7 +751,7 @@ img {
 
   .nav-menu {
     position: fixed;
-    left: -100%;
+    inset-inline-start: -100%;
     top: 60px;
     display: flex;
     flex-direction: column;
@@ -761,14 +761,15 @@ img {
     transition: 0.3s;
     border-bottom: 1px solid var(--color-gold-primary);
     padding: 2rem;
-    padding-left: 2rem;
+    padding-inline-start: 2rem;
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
     list-style: none;
     gap: 0.5rem;
+    z-index: 2000;
   }
 
   .nav-menu.active {
-    left: 0;
+    inset-inline-start: 0;
   }
 
   .nav-menu li {
@@ -779,11 +780,14 @@ img {
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-left: auto;
-    margin-right: 1rem;
+    margin-inline-start: auto;
+    margin-inline-end: 1rem;
   }
 
-  .nav-actions .icon-btn,
+  .nav-actions .icon-btn {
+    display: flex;
+  }
+  
   .nav-actions .user-name {
     display: none;
   }
@@ -1291,8 +1295,125 @@ body {
   font-weight: 700;
 }
 
+/* 6. Sidebar Layout Styles */
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.dashboard-sidebar {
+  width: 250px;
+  background: var(--color-black-card);
+  border-inline-end: 1px solid var(--glass-border);
+  position: fixed;
+  top: 76px;
+  inset-inline-start: 0;
+  height: calc(100vh - 76px);
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+[data-theme="light"] .dashboard-sidebar {
+  background: var(--bg-secondary);
+}
+
+.sidebar-content {
+  padding: 2rem 1rem;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  color: var(--text-main);
+  text-decoration: none;
+  border-radius: 12px;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.sidebar-link i {
+  font-size: 1.2rem;
+  color: var(--color-gold-primary);
+  width: 24px;
+  text-align: center;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--color-gold-primary);
+}
+
+.dashboard-main {
+  flex: 1;
+  margin-inline-start: 250px;
+  width: calc(100% - 250px);
+}
+
+/* Fix bullet point alignment for RTL */
+[dir="rtl"] ul, [dir="rtl"] ol {
+  padding-inline-start: 2.5rem;
+  text-align: right;
+}
+
+[dir="rtl"] li {
+  text-align: right;
+}
+
+
+.dashboard-mobile-link {
+  display: none;
+}
+
+.mobile-floating-chat {
+  display: none !important;
+}
+
+.mobile-only-chat-back {
+  display: none !important;
+}
+
+.chat-main-container {
+  padding: 0 !important;
+}
+
 /* Mobile Adjustments */
 @media (max-width: 768px) {
+  .mobile-only-chat-back {
+    display: block !important;
+  }
+  
+  .mobile-floating-chat {
+    display: flex !important;
+  }
+  
+  .dashboard-mobile-link {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+    padding-left: 20px;
+  }
+  
+  .dashboard-sidebar {
+    transform: translateX(-100%);
+  }
+
+  [dir="rtl"] .dashboard-sidebar {
+    transform: translateX(100%);
+  }
+  
+  .dashboard-main {
+    margin-inline-start: 0;
+    width: 100%;
+  }
 
   .support-grid,
   .tips-grid,
@@ -1309,3 +1430,138 @@ body {
     font-size: 1rem;
   }
 }
+
+/* ===================== Custom Scrollbar ===================== */
+
+/* Global scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* ===================== Trip Generator UI ===================== */
+
+.sawah-trip-input, .sawah-trip-select {
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--input-bg, rgba(0, 0, 0, 0.4));
+  border: 1px solid var(--input-border, rgba(200, 169, 110, 0.3));
+  color: var(--text-main);
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  outline: none;
+}
+
+[data-theme='light'] .sawah-trip-input, 
+[data-theme='light'] .sawah-trip-select {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.sawah-trip-input:focus, .sawah-trip-select:focus {
+  border-color: var(--color-gold-primary);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+.sawah-trip-select option {
+  background: var(--color-black-bg);
+  color: var(--text-main);
+  padding: 10px;
+}
+
+[data-theme='light'] .sawah-trip-select option {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* ===================== Souvenirs Marketplace ===================== */
+
+.sawah-souvenir-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sawah-souvenir-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 40px rgba(212,175,55,0.15) !important;
+  border-color: var(--color-gold-primary) !important;
+}
+
+.sawah-souvenir-card:hover i {
+  transform: scale(1.1);
+  color: rgba(212,175,55,0.3) !important;
+  transition: transform 0.4s ease, color 0.4s ease;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 999px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.7);
+}
+
+/* Chat messages — ultra-thin gold scrollbar */
+.chat-messages-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+}
+
+.chat-messages-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-messages-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(212,175,55,0.5), rgba(212,175,55,0.15));
+  border-radius: 999px;
+}
+
+.chat-messages-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.7);
+}
+
+/* ===================== Leaflet Custom Styles ===================== */
+.sawah-glass-popup .leaflet-popup-content-wrapper,
+.sawah-glass-popup .leaflet-popup-tip {
+  background: rgba(10, 10, 26, 0.85) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  color: var(--text-main);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+.sawah-glass-popup .leaflet-popup-tip {
+  border-top: none;
+  border-left: none;
+}
+
+.sawah-glass-popup .leaflet-popup-close-button {
+  color: var(--color-gold-primary) !important;
+  font-size: 18px !important;
+  right: 8px !important;
+  top: 8px !important;
+}
+
+/* Responsive Map Adjustments */
+@media (max-width: 768px) {
+  .map-search-container {
+    width: 280px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+}

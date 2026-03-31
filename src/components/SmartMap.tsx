@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import dynamic from 'next/dynamic'
+import { useSearchParams } from 'next/navigation'
 
 // Dynamically import MapComponent to avoid SSR errors with Leaflet
 const MapComponent = dynamic(() => import('./MapComponent'), { 
@@ -18,8 +19,16 @@ interface Place {
   address: string
 }
 
-export default function SmartMap() {
-  const [center, setCenter] = useState({ lat: 30.0444, lng: 31.2357 }) // Cairo default
+export function SmartMapContent() {
+  const searchParams = useSearchParams()
+  const pLat = searchParams.get('lat')
+  const pLng = searchParams.get('lng')
+  const pTitle = searchParams.get('title')
+
+  const [center, setCenter] = useState({ 
+    lat: pLat ? parseFloat(pLat) : 30.0444, 
+    lng: pLng ? parseFloat(pLng) : 31.2357 
+  }) // Cairo default or params
   const [places, setPlaces] = useState<Place[]>([])
   const [loading, setLoading] = useState(false)
   const [radius, setRadius] = useState(3)
@@ -47,7 +56,15 @@ export default function SmartMap() {
   }
 
   useEffect(() => {
-    // Try to get user location
+    // If we have destination params, prioritize them
+    if (pLat && pLng) {
+      const destCenter = { lat: parseFloat(pLat), lng: parseFloat(pLng) }
+      setCenter(destCenter)
+      fetchPlaces(destCenter.lat, destCenter.lng, radius)
+      return; 
+    }
+
+    // Otherwise, try to get user location
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((pos) => {
         const newCenter = { lat: pos.coords.latitude, lng: pos.coords.longitude }
@@ -59,7 +76,7 @@ export default function SmartMap() {
     } else {
       fetchPlaces(center.lat, center.lng, radius)
     }
-  }, [])
+  }, [pLat, pLng])
 
   return (
     <div className="flex flex-col h-full w-full gap-4">
@@ -110,9 +127,17 @@ export default function SmartMap() {
         {/* Floating Indicator */}
         <div className="absolute top-4 right-4 z-[500] glass px-3 py-1 text-[10px] text-primary flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          {places.length} POIs Found
+          {pTitle ? `Destination: ${pTitle}` : `${places.length} POIs Found`}
         </div>
       </div>
     </div>
+  )
+}
+
+export default function SmartMap() {
+  return (
+    <Suspense fallback={<div className="glass flex items-center justify-center w-full h-[70vh] text-primary">Loading Map Interface...</div>}>
+      <SmartMapContent />
+    </Suspense>
   )
 }

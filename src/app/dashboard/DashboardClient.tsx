@@ -2,11 +2,44 @@
 
 import { useLanguage } from '@/contexts/LanguageContext'
 import Link from 'next/link'
-
+import { useEffect, useState } from 'react'
 export default function DashboardClient({ user, trips }: { user: any, trips: any[] }) {
-  const { t } = useLanguage()
-  const hasTrip = trips && trips.length > 0
-  const trip = hasTrip ? trips[0] : null
+  const { t, language } = useLanguage()
+  
+  const [activeTrip, setActiveTrip] = useState<any>(null)
+  const [completedActs, setCompletedActs] = useState<string[]>([])
+  const [progress, setProgress] = useState(0)
+  const [nextActivity, setNextActivity] = useState<any>(null)
+
+  useEffect(() => {
+    const storedTrip = localStorage.getItem('sawah_trip')
+    const storedActs = localStorage.getItem('sawah_completed_activities')
+    
+    if (storedTrip) {
+      const parsedTrip = JSON.parse(storedTrip)
+      setActiveTrip(parsedTrip)
+      
+      const parsedActs = storedActs ? JSON.parse(storedActs) : []
+      setCompletedActs(parsedActs)
+      
+      let totalActivities = 0
+      let nextFound: any = null
+
+      if (parsedTrip.days) {
+        for (const day of parsedTrip.days) {
+          for (const act of day.activities) {
+            totalActivities++
+            if (!nextFound && !parsedActs.includes(act.title)) {
+              nextFound = { ...act, dayNum: day.day_num }
+            }
+          }
+        }
+      }
+
+      setNextActivity(nextFound)
+      setProgress(totalActivities > 0 ? Math.round((parsedActs.length / totalActivities) * 100) : 0)
+    }
+  }, [])
 
   return (
     <main id="main-content" className="modern-content" style={{ paddingTop: '80px', minHeight: '80vh' }}>
@@ -22,21 +55,60 @@ export default function DashboardClient({ user, trips }: { user: any, trips: any
         </header>
 
         <section className="container" style={{ marginBottom: '3rem' }}>
-          {hasTrip ? (
-            <div className="glass-card current-trip-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2.5rem', borderRadius: '24px', position: 'relative', overflow: 'hidden' }}>
-              <div className="card-content" style={{ zIndex: 2 }}>
-                <span className="badge-gold" style={{ marginBottom: '1rem', display: 'inline-block', background: 'var(--color-gold-primary)', color: '#000', padding: '0.3rem 0.8rem', borderRadius: '20px', fontWeight: 'bold', fontSize: '0.8rem' }}>{t('dash_active_trip')}</span>
-                <h2 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', fontFamily: 'var(--font-heading)' }}>
-                  {trip.title || 'Trip to Egypt'}
-                </h2>
-                <p style={{ color: 'var(--text-secondry)', fontSize: '1.1rem', marginBottom: '1.5rem' }}>
-                  <i className="fa-solid fa-calendar-days" style={{ color: 'var(--color-gold-primary)', marginRight: '0.5rem' }}></i>
-                  {trip.duration || 3} <span>{t('dash_days_in_egypt')}</span>
-                </p>
-                <Link href={`/trips/${trip.id}`} className="btn btn-primary">
-                  <span>{t('dash_view_itinerary')}</span> <i className="fa-solid fa-arrow-right" style={{ marginLeft: '0.5rem' }}></i>
-                </Link>
+          {activeTrip ? (
+            <div className="glass-card current-trip-card" style={{ padding: '2.5rem', borderRadius: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '25px', flexDirection: language === 'ar' ? 'row-reverse' : 'row', width: '100%' }}>
+                <div style={{ textAlign: language === 'ar' ? 'right' : 'left', flex: '1 1 min-content' }}>
+                  <span className="badge-gold" style={{ marginBottom: '1rem', display: 'inline-block', background: 'var(--color-gold-primary)', color: '#000', padding: '0.4rem 1rem', borderRadius: '20px', fontWeight: 800, fontSize: '0.8rem' }}>
+                    {language === 'ar' ? 'رحلتك الحالية' : 'Active Journey'}
+                  </span>
+                  <h2 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontFamily: 'var(--font-heading)', wordBreak: 'break-word', lineHeight: '1.2' }}>
+                    {activeTrip.title}
+                  </h2>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '15px', alignItems: 'center', flexDirection: language === 'ar' ? 'row-reverse' : 'row' }}>
+                  <Link href="/dashboard/trips/new" className="btn btn-secondary" style={{ padding: '12px 24px', borderRadius: '50px', textDecoration: 'none', fontWeight: 600, flex: '1 1 auto', textAlign: 'center' }}>
+                    <i className="fa-solid fa-plus"></i> {language === 'ar' ? 'خطة جديدة' : 'New Trip'}
+                  </Link>
+                  <Link href={`/dashboard/trips/${activeTrip.trip_id}`} className="btn btn-primary" style={{ padding: '12px 30px', borderRadius: '50px', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', fontWeight: 700, flex: '1 1 auto', textAlign: 'center' }}>
+                    <i className="fa-solid fa-bolt"></i> {language === 'ar' ? 'استكمال الرحلة' : 'Resume Trip'}
+                  </Link>
+                </div>
               </div>
+
+              {/* Progress Tracker */}
+              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{language === 'ar' ? 'مستوى الإنجاز' : 'Trip Progress'}</span>
+                  <span style={{ fontWeight: 800, color: 'var(--color-gold-primary)' }}>{progress}%</span>
+                </div>
+                <div style={{ width: '100%', height: '12px', background: 'rgba(255,255,255,0.1)', borderRadius: '10px', overflow: 'hidden' }}>
+                  <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #d4af37, #f3e5ab)', borderRadius: '10px', transition: 'width 0.5s ease-out' }}></div>
+                </div>
+              </div>
+
+              {/* Upcoming Activity Box */}
+              {nextActivity ? (
+                <div style={{ display: 'flex', gap: '20px', alignItems: 'center', padding: '20px', background: 'rgba(212,175,55,0.05)', borderRadius: '16px', borderLeft: '4px solid var(--color-gold-primary)' }}>
+                  <div style={{ width: '50px', height: '50px', background: 'var(--color-gold-primary)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontSize: '1.5rem', flexShrink: 0 }}>
+                    <i className="fa-solid fa-location-arrow"></i>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--color-gold-hover)', fontWeight: 700, textTransform: 'uppercase' }}>
+                      {language === 'ar' ? 'الوجهة القادمة' : 'Up Next'} • Day {nextActivity.dayNum}
+                    </span>
+                    <h4 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '4px 0', color: 'var(--text-main)' }}>{nextActivity.title}</h4>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{nextActivity.desc}</p>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', padding: '20px', color: 'var(--color-gold-primary)', fontWeight: 700 }}>
+                  <i className="fa-solid fa-check-circle" style={{ fontSize: '2rem', marginBottom: '10px' }}></i>
+                  <p>{language === 'ar' ? 'أتممت جميع أنشطة الرحلة بنجاح!' : 'You have completed all activities!'}</p>
+                </div>
+              )}
+
             </div>
           ) : (
             <div className="glass-card empty-trip-card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', padding: '2.5rem', borderRadius: '24px', position: 'relative', overflow: 'hidden' }}>
@@ -47,8 +119,8 @@ export default function DashboardClient({ user, trips }: { user: any, trips: any
                 <p style={{ color: 'var(--text-secondry)', fontSize: '1.1rem', marginBottom: '1.5rem' }}>
                   {t('dash_empty_desc')}
                 </p>
-                <Link href="/#features" className="btn btn-primary hover:bg-[var(--color-gold-hover)]">
-                  <span>{t('dash_gen_trip')}</span> <i className="fa-solid fa-wand-magic-sparkles" style={{ marginLeft: '0.5rem' }}></i>
+                <Link href="/dashboard/trips/new" className="btn btn-primary" style={{ padding: '12px 24px', borderRadius: '50px', display: 'flex', gap: '10px', alignItems: 'center', textDecoration: 'none', fontWeight: 700 }}>
+                  <span>{t('dash_gen_trip')}</span> <i className="fa-solid fa-wand-magic-sparkles"></i>
                 </Link>
               </div>
             </div>
@@ -85,13 +157,13 @@ export default function DashboardClient({ user, trips }: { user: any, trips: any
             <div className="glass-card support-card">
               <h3 style={{ marginBottom: '1.5rem' }}><i className="fa-regular fa-comments"></i> <span>{t('support_quick')}</span></h3>
               <div className="support-actions">
-                <button className="btn btn-outline support-btn" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', justifyContent: 'flex-start', borderRadius: '12px', fontWeight: 600 }}>
+                <button className="btn btn-secondary support-btn" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', justifyContent: 'flex-start', borderRadius: '12px', fontWeight: 600 }}>
                   <i className="fa-solid fa-robot"></i> <span>{t('support_chat')}</span>
                 </button>
-                <button className="btn btn-outline support-btn" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', justifyContent: 'flex-start', borderRadius: '12px', fontWeight: 600 }}>
+                <button className="btn btn-secondary support-btn" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', justifyContent: 'flex-start', borderRadius: '12px', fontWeight: 600 }}>
                   <i className="fa-solid fa-phone"></i> <span>{t('support_call')}</span>
                 </button>
-                <button className="btn btn-outline support-btn" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', justifyContent: 'flex-start', borderRadius: '12px', fontWeight: 600 }}>
+                <button className="btn btn-secondary support-btn" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', justifyContent: 'flex-start', borderRadius: '12px', fontWeight: 600 }}>
                   <i className="fa-solid fa-headset"></i> <span>{t('support_callback')}</span>
                 </button>
               </div>
@@ -121,7 +193,7 @@ export default function DashboardClient({ user, trips }: { user: any, trips: any
                   <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, color: 'var(--text-dark)' }}>{t('report_desc')}</label>
                   <textarea className="form-input" rows={3} placeholder={t('report_desc')} style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'var(--glass-bg)', color: 'var(--color-text-dark-second)', border: '1px solid var(--color-gold-hover)' }}></textarea>
                 </div>
-                <button type="button" className="submit-report-btn">{t('report_btn')}</button>
+                <button type="button" className="btn btn-primary" style={{ width: '100%', padding: '1rem', borderRadius: '12px' }}>{t('report_btn')}</button>
               </form>
             </div>
           </div>
