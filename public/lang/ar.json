@@ -155,5 +155,22 @@
     "lbl_welcome_back": "مرحباً بعودتك",
     "lbl_welcome_desc": "هل أنت مستعد لمواصلة مغامرتك؟",
     "plh_confirm_pass": "تأكيد كلمة المرور",
-    "lbl_processing": "جاري المعالجة..."
+    "lbl_processing": "جاري المعالجة...",
+    "nav_account": "حسابي",
+    "acc_title": "إعدادات الحساب",
+    "acc_desc": "إدارة ملفك الشخصي وتفضيلاتك وإعدادات الأمان.",
+    "acc_profile": "معلومات الملف الشخصي",
+    "acc_name": "الاسم الكامل",
+    "acc_email": "البريد الإلكتروني",
+    "acc_native_lang": "اللغة الأم",
+    "acc_prefs": "التفضيلات",
+    "acc_app_lang": "لغة التطبيق",
+    "acc_theme": "مظهر التطبيق",
+    "acc_theme_light": "الوضع الفاتح",
+    "acc_theme_dark": "الوضع الداكن",
+    "acc_security": "الأمان",
+    "acc_reset_pass": "تغيير كلمة المرور",
+    "acc_signout": "تسجيل الخروج",
+    "acc_del_acc": "حذف الحساب",
+    "acc_save": "حفظ التغييرات"
 }

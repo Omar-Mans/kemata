@@ -1,0 +1,795 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client'
+import { useLanguage } from '@/contexts/LanguageContext'
+import Link from 'next/link'
+import Image from 'next/image'
+
+export default function AuthClient() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const { t, language } = useLanguage()
+
+  const [isSignIn, setIsSignIn] = useState(true)
+  const [isForgotPassword, setIsForgotPassword] = useState(false)
+
+  // State for forms
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [name, setName] = useState('')
+  const [country, setCountry] = useState('')
+  const [primaryLanguage, setPrimaryLanguage] = useState('')
+
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [supabase] = useState(() => createClient())
+
+  useEffect(() => {
+    const type = searchParams.get('type')
+    if (type === 'signup') {
+      setIsSignIn(false)
+    } else {
+      setIsSignIn(true)
+    }
+  }, [searchParams])
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+    if (signInError) {
+      setError(signInError.message)
+      setLoading(false)
+    } else {
+      window.location.href = '/dashboard'
+    }
+  }
+
+  const handleSocialLogin = async (provider: 'google' | 'apple') => {
+    setError('')
+    setLoading(true)
+    const { error: socialError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
+    })
+    if (socialError) {
+      setError(socialError.message)
+      setLoading(false)
+    }
+  }
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match')
+      return
+    }
+
+    setLoading(true)
+
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name, primaryLanguage, country } }
+    })
+
+    if (signUpError) {
+      setError(signUpError.message)
+      setLoading(false)
+    } else if (!data.session) {
+      setError('Success! Please check your email to confirm your account.')
+      setLoading(false)
+    } else {
+      window.location.href = '/dashboard'
+    }
+  }
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/reset-password`,
+    })
+    if (resetError) {
+      setError(resetError.message)
+      setLoading(false)
+    } else {
+      setError('Check your email for the password reset link.')
+      setLoading(false)
+    }
+  }
+
+  return (
+    <>
+      {/* Sleek, Integrated Back Link (Always on Top) */}
+      <Link href="/" className="back-link-integrated" title="Back to Home">
+        <i className="fa-solid fa-long-arrow-left"></i>
+        <span>Back to Home</span>
+      </Link>
+
+      {loading && (
+        <div className="global-loader">
+          <div className="spinner"></div>
+        </div>
+      )}
+      <div className={`auth-container ${isSignIn ? 'sign-in-mode' : 'sign-up-mode'}`}>
+
+        {/* === SIGN IN / FORGOT PASSWORD FORM (LEFT HALF) === */}
+        <div className="auth-form-container sign-in-container">
+          {isForgotPassword ? (
+            <form className="auth-form" onSubmit={handleForgotPassword}>
+              <h1>Reset Password</h1>
+              <span className="auth-subtitle">Enter your email and we'll send a reset link</span>
+              
+              <div className="input-group">
+                <input type="email" placeholder="Enter E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+
+              <button type="submit" className="auth-submit-btn" disabled={loading}>
+                {loading ? 'SENDING...' : 'SEND RESET LINK'}
+              </button>
+              
+              <button type="button" className="forgot-password" onClick={() => setIsForgotPassword(false)}>
+                Back to Sign In
+              </button>
+              
+              {error && <p className="auth-error">{error}</p>}
+            </form>
+          ) : (
+            <form className="auth-form" onSubmit={handleLogin}>
+              <h1>Sign In</h1>
+
+              <div className="social-container">
+                <button type="button" className="social-btn" onClick={() => handleSocialLogin('google')}>
+                  <img src="/assets/guides/Google.png" alt="Google" className="social-icon-img" />
+                </button>
+                <button type="button" className="social-btn" onClick={() => handleSocialLogin('apple')}>
+                  <img src="/assets/guides/Apple.png" alt="Apple" className="social-icon-img" />
+                </button>
+              </div>
+
+              <span className="auth-subtitle">Sign in With Email & Password</span>
+
+              <div className="input-group">
+                <input type="email" placeholder="Enter E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+              <div className="input-group">
+                <input type="password" placeholder="Enter Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              </div>
+
+              <button type="button" className="forgot-password" onClick={() => setIsForgotPassword(true)}>
+                Forget Password?
+              </button>
+
+              <button type="submit" className="auth-submit-btn" disabled={loading}>
+                {loading ? 'PROCESSING...' : 'SIGN IN'}
+              </button>
+
+              {error && isSignIn && <p className="auth-error">{error}</p>}
+
+              {/* Mobile Switch (Hidden on Desktop) */}
+              <div className="mobile-switch">
+                <span>Don't have an account?</span>
+                <button type="button" onClick={() => { setIsSignIn(false); setIsForgotPassword(false); }}>Sign Up</button>
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* === SIGN UP FORM (RIGHT HALF) === */}
+        <div className="auth-form-container sign-up-container">
+          <form className="auth-form scrollable-form" onSubmit={handleSignup}>
+            <h1>Create Account</h1>
+
+            <div className="social-container">
+              <button type="button" className="social-btn" onClick={() => handleSocialLogin('google')}>
+                <img src="/assets/guides/Google.png" alt="Google" className="social-icon-img" />
+              </button>
+              <button type="button" className="social-btn" onClick={() => handleSocialLogin('apple')}>
+                <img src="/assets/guides/Apple.png" alt="Apple" className="social-icon-img" />
+              </button>
+            </div>
+
+            <span className="auth-subtitle">Register with E-mail</span>
+
+            <div className="scroll-inputs">
+              <div className="input-group">
+                <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div className="input-group">
+                <input type="email" placeholder="Enter E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+              <div className="input-group">
+                <input type="password" placeholder="Enter Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              </div>
+              <div className="input-group">
+                <input type="password" placeholder="Confirm Password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+              </div>
+              <div className="input-group">
+                <select value={primaryLanguage} onChange={(e) => setPrimaryLanguage(e.target.value)} required>
+                  <option value="" disabled>Select Native Language</option>
+                  <option value="English">English</option>
+                  <option value="Arabic">Arabic</option>
+                  <option value="French">French</option>
+                  <option value="German">German</option>
+                  <option value="Spanish">Spanish</option>
+                  <option value="Italian">Italian</option>
+                  <option value="Russian">Russian</option>
+                  <option value="Chinese">Chinese</option>
+                </select>
+              </div>
+              <div className="input-group">
+                <select value={country} onChange={(e) => setCountry(e.target.value)} required>
+                  <option value="" disabled>Select Country</option>
+                  <option value="USA">United States</option>
+                  <option value="UK">United Kingdom</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Germany">Germany</option>
+                  <option value="France">France</option>
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="UAE">United Arab Emirates</option>
+                  <option value="Egypt">Egypt</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" className="auth-submit-btn" disabled={loading}>
+              {loading ? 'PROCESSING...' : 'SIGN UP'}
+            </button>
+
+            {error && !isSignIn && <p className="auth-error">{error}</p>}
+
+            {/* Mobile Switch (Hidden on Desktop) */}
+            <div className="mobile-switch">
+              <span>Already have an account?</span>
+              <button type="button" onClick={() => setIsSignIn(true)}>Sign In</button>
+            </div>
+          </form>
+        </div>
+
+        {/* === OVERLAY PANELS (BLACK ANIMATED SPLIT) === */}
+        <div className="auth-overlay-container">
+          <div className="auth-overlay">
+
+            {/* OVERLAY LEFT: Shown when in Sign Up Mode (Switch to Sign In) */}
+            <div className="auth-overlay-panel overlay-left">
+              <h1 className="welcome-gold">Welcome To</h1>
+              <h2 className="sawah-logo-text">SAWAH</h2>
+              <p>Sign up and enjoy our site</p>
+              <button
+                className="ghost-btn"
+                onClick={() => setIsSignIn(true)}
+              >
+                SIGN IN
+              </button>
+            </div>
+
+            {/* OVERLAY RIGHT: Shown when in Sign In Mode (Switch to Sign Up) */}
+            <div className="auth-overlay-panel overlay-right">
+              <h2 className="sawah-logo-text">SAWAH</h2>
+              <p>Sign up and enjoy our site</p>
+              <button
+                className="ghost-btn"
+                onClick={() => setIsSignIn(false)}
+              >
+                SIGN UP
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <style jsx>{`
+        @font-face {
+          font-family: 'Hertical Sans Texture';
+          src: url('/fonts/Hertical_sans_texture.ttf') format('truetype');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+        }
+
+        :global(.back-link-integrated) {
+          position: fixed;
+          top: 30px;
+          left: 30px;
+          z-index: 100000;
+          color: var(--color-gold-primary);
+          font-size: 1.1rem;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          text-decoration: none;
+          font-weight: 500;
+          letter-spacing: 0.5px;
+          transition: all 0.3s ease;
+          padding: 8px 12px;
+          border-radius: 8px;
+        }
+        
+        :global(.back-link-integrated i) {
+          font-size: 1.3rem;
+          transition: transform 0.3s ease;
+        }
+
+        :global(.back-link-integrated:hover) {
+          color: #fff;
+          background: rgba(212, 175, 55, 0.1);
+          transform: translateX(-5px);
+        }
+
+        :global(.back-link-integrated:hover i) {
+          transform: translateX(-3px);
+        }
+
+        .auth-container {
+          background-color: #1a1a1a;
+          position: relative;
+          overflow: hidden;
+          width: 100vw;
+          min-height: 100vh;
+        }
+
+        .auth-form-container {
+          position: absolute;
+          top: 0;
+          height: 100vh;
+          transition: all 0.6s ease-in-out;
+          color: white;
+        }
+
+        .sign-in-container {
+          left: 0;
+          width: 50%;
+          z-index: 2;
+        }
+
+        .sign-up-container {
+          left: 0;
+          width: 50%;
+          opacity: 0;
+          z-index: 1;
+        }
+
+        .auth-container.sign-up-mode .sign-in-container {
+          transform: translateX(100%);
+          opacity: 0;
+          z-index: 1;
+        }
+
+        .auth-container.sign-up-mode .sign-up-container {
+          transform: translateX(100%);
+          opacity: 1;
+          z-index: 5;
+          animation: show 0.6s;
+        }
+
+        @keyframes show {
+          0%, 49.99% {
+            opacity: 0;
+            z-index: 1;
+          }
+          50%, 100% {
+            opacity: 1;
+            z-index: 5;
+          }
+        }
+
+        .auth-form {
+          background-color: #1a1a1a;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          padding: 0 15%;
+          height: 100%;
+          text-align: center;
+        }
+
+        .scrollable-form {
+          justify-content: center;
+        }
+
+        .scrollable-form h1 {
+          margin-bottom: 20px;
+          margin-top: 10px;
+        }
+
+        .scroll-inputs {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          max-height: 40vh;
+          overflow-y: auto;
+          gap: 15px;
+          padding-right: 5px;
+          margin-bottom: 20px;
+        }
+        
+        .global-loader {
+          position: fixed;
+          inset: 0;
+          background: rgba(0,0,0,0.7);
+          backdrop-filter: blur(5px);
+          z-index: 20000;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .spinner {
+          width: 50px;
+          height: 50px;
+          border: 3px solid rgba(212, 175, 55, 0.3);
+          border-radius: 50%;
+          border-top-color: var(--color-gold-primary);
+          animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+        
+        .scroll-inputs::-webkit-scrollbar {
+          width: 6px;
+        }
+        .scroll-inputs::-webkit-scrollbar-thumb {
+          background: rgba(212,175,55,0.4);
+          border-radius: 10px;
+        }
+
+        .auth-form h1 {
+          font-weight: 700;
+          font-size: 2.5rem;
+          margin-bottom: 20px;
+          color: #fff;
+        }
+
+        .social-container {
+          margin: 15px 0;
+          display: flex;
+          gap: 20px;
+        }
+
+        .social-btn {
+          border: 1px solid rgba(255,255,255,0.2);
+          border-radius: 12px;
+          display: inline-flex;
+          justify-content: center;
+          align-items: center;
+          margin: 0;
+          width: 60px;
+          height: 60px;
+          background: transparent;
+          cursor: pointer;
+          transition: all 0.3s;
+        }
+
+        .social-icon-img {
+          width: 25px;
+          height: auto;
+          object-fit: contain;
+        }
+
+        .social-btn:hover {
+          border-color: var(--color-gold-primary);
+          background: rgba(212,175,55,0.05);
+        }
+
+        .auth-subtitle {
+          font-size: 15px;
+          margin: 20px 0;
+          color: #ccc;
+        }
+
+        .input-group {
+          width: 100%;
+          margin-bottom: 15px;
+        }
+
+        .input-group input, .input-group select {
+          background-color: #111;
+          border: 1px solid rgba(255,255,255,0.2);
+          padding: 15px 20px;
+          border-radius: 12px;
+          width: 100%;
+          color: #fff;
+          font-size: 15px;
+          outline: none;
+          transition: all 0.3s;
+        }
+
+        .input-group select {
+          appearance: none;
+          cursor: pointer;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+          border-color: var(--color-gold-primary);
+          box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+          background: #151515;
+        }
+
+        .forgot-password {
+          background: none;
+          border: none;
+          color: #ccc;
+          font-size: 14px;
+          text-decoration: underline;
+          margin: 15px 0 25px;
+          align-self: center;
+          cursor: pointer;
+          font-family: inherit;
+        }
+        
+        .forgot-password:hover {
+          color: var(--color-gold-primary);
+        }
+
+        .auth-submit-btn {
+          border-radius: 12px;
+          border: 1px solid var(--color-gold-primary);
+          background-color: transparent;
+          color: var(--color-gold-primary);
+          font-size: 15px;
+          font-weight: bold;
+          padding: 15px 50px;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          transition: transform 80ms ease-in, background-color 0.3s, color 0.3s;
+          cursor: pointer;
+          width: auto;
+        }
+
+        .auth-submit-btn:hover {
+          background-color: var(--color-gold-primary);
+          color: #000;
+        }
+
+        .auth-submit-btn:active {
+          transform: scale(0.95);
+        }
+
+        .auth-error {
+          color: #ff6b6b;
+          font-size: 13px;
+          margin-top: 15px;
+          text-align: center;
+          font-weight: 600;
+        }
+
+        .mobile-switch {
+          display: none;
+        }
+
+        /* === OVERLAY STYLING === */
+        .auth-overlay-container {
+          position: absolute;
+          top: 0;
+          left: 50%;
+          width: 50%;
+          height: 100vh;
+          overflow: hidden;
+          transition: transform 0.6s ease-in-out;
+          z-index: 100;
+        }
+
+        .auth-container.sign-up-mode .auth-overlay-container {
+          transform: translateX(-100%);
+        }
+
+        .auth-overlay {
+          background: #000;
+          color: #fff;
+          position: relative;
+          left: -100%;
+          height: 100%;
+          width: 200%;
+          transform: translateX(0);
+          transition: transform 0.6s ease-in-out;
+        }
+
+        /* Essential border configuration for the black section */
+        .auth-container.sign-up-mode .auth-overlay {
+          transform: translateX(50%);
+        }
+
+        .auth-overlay-panel {
+          position: absolute;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          padding: 0 40px;
+          text-align: center;
+          top: 0;
+          height: 100%;
+          width: 50%;
+          transform: translateX(0);
+          transition: transform 0.6s ease-in-out;
+        }
+
+        .overlay-left {
+          transform: translateX(-20%);
+          border-right: 2px solid transparent;
+          box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+          transition: transform 0.6s ease-in-out, border-color 0s 0s;
+        }
+
+        .auth-container.sign-up-mode .overlay-left {
+          transform: translateX(0);
+          border-right: 2px solid var(--color-gold-primary);
+          transition: transform 0.6s ease-in-out, border-color 0s 0.6s;
+        }
+
+        .overlay-right {
+          right: 0;
+          transform: translateX(0);
+          border-left: 2px solid var(--color-gold-primary);
+          box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+          transition: transform 0.6s ease-in-out, border-color 0s 0.6s;
+        }
+
+        .auth-container.sign-up-mode .overlay-right {
+          transform: translateX(20%);
+          border-left: 2px solid transparent;
+          transition: transform 0.6s ease-in-out, border-color 0s 0s;
+        }
+
+        .welcome-gold {
+          color: var(--color-gold-primary);
+          font-size: 3rem;
+          font-weight: 400;
+          margin-bottom: 0px;
+        }
+
+        .sawah-logo-text {
+          font-family: 'Hertical Sans Texture', sans-serif;
+          font-size: 4.5rem;
+          color: var(--color-gold-primary);
+          letter-spacing: 2px;
+          margin-bottom: 15px;
+        }
+
+        .auth-overlay-panel p {
+          font-size: 1.1rem;
+          font-weight: 300;
+          line-height: 20px;
+          letter-spacing: 0.5px;
+          margin: 20px 0 40px;
+          color: #e0e0e0;
+        }
+
+        .ghost-btn {
+          border-radius: 12px;
+          border: 1px solid var(--color-gold-primary);
+          background-color: transparent;
+          color: var(--color-gold-primary);
+          font-size: 15px;
+          font-weight: bold;
+          padding: 15px 50px;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          transition: transform 80ms ease-in, background-color 0.3s, color 0.3s;
+          cursor: pointer;
+        }
+
+        .ghost-btn:hover {
+          background-color: var(--color-gold-primary);
+          color: #000;
+        }
+
+        .ghost-btn:active {
+          transform: scale(0.95);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+          :global(.back-link-integrated) {
+            top: 20px;
+            left: 15px;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+          }
+
+          .auth-container {
+            height: auto;
+            min-height: 100vh;
+            overflow-y: auto;
+          }
+
+          .auth-form-container {
+            position: relative;
+            height: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+          }
+
+          .auth-form {
+            width: 100%;
+            padding: 80px 8% 50px 8%;
+          }
+
+          .scroll-inputs {
+            max-height: none;
+            overflow: visible;
+            padding-right: 0; /* Ensures flawless centering on mobile */
+          }
+
+          .sign-in-container, .sign-up-container {
+            width: 100vw;
+          }
+
+          .auth-overlay-container {
+            display: none !important;
+          }
+          
+          .auth-container.sign-up-mode .sign-in-container {
+            display: none;
+          }
+          
+          .auth-container.sign-up-mode .sign-up-container {
+            display: flex;
+            opacity: 1;
+            transform: none;
+          }
+          
+          .auth-container:not(.sign-up-mode) .sign-up-container {
+            display: none;
+          }
+
+          .auth-container:not(.sign-up-mode) .sign-in-container {
+            display: flex;
+            opacity: 1;
+            transform: none;
+          }
+
+          .mobile-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            width: 100%;
+          }
+
+          .mobile-switch span {
+            color: #ccc;
+            font-size: 0.95rem;
+          }
+
+          .mobile-switch button {
+            background: none;
+            border: none;
+            color: var(--color-gold-primary);
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+          }
+        }
+      `}</style>
+    </>
+  )
+}

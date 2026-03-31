@@ -1,15 +1,13 @@
 'use client'
 
 import Navbar from '@/components/Navbar'
-import AuthModals from '@/components/AuthModals'
 import { useState, useEffect } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 
+
 export default function HomePage() {
-  const [loginOpen, setLoginOpen] = useState(false)
-  const [signupOpen, setSignupOpen] = useState(false)
   const { t } = useLanguage()
   const [supabase] = useState(() => createClient())
   const router = useRouter()
@@ -26,7 +24,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Navbar onLoginClick={() => setLoginOpen(true)} onSignupClick={() => setSignupOpen(true)} />
+      <Navbar onLoginClick={() => router.push('/auth?type=signin')} onSignupClick={() => router.push('/auth?type=signup')} />
 
       {/* Hero Section */}
       <section id="home" className="hero">
@@ -158,14 +156,6 @@ export default function HomePage() {
           <p>&copy; 2026 SAWAH. All rights reserved.</p>
         </div>
       </footer>
-
-      {/* Auth Modals for Login/Signup in place of redirects */}
-      <AuthModals
-        loginOpen={loginOpen}
-        signupOpen={signupOpen}
-        setLoginOpen={setLoginOpen}
-        setSignupOpen={setSignupOpen}
-      />
     </>
   )
 }

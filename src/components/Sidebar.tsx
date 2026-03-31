@@ -59,6 +59,11 @@ export default function Sidebar() {
               </Link>
             </li>
             <li>
+              <Link href="/dashboard/account" className={`sidebar-link ${pathname === '/dashboard/account' ? 'active' : ''}`}>
+                <i className="fa-solid fa-user"></i> <span className="hide-sidebar-text">{t('nav_account')}</span>
+              </Link>
+            </li>
+            <li>
               <Link href="/dashboard/trips/new" className={`sidebar-link ${pathname === '/dashboard/trips/new' ? 'active' : ''}`}>
                 <i className="fa-solid fa-wand-magic-sparkles"></i> <span className="hide-sidebar-text">{t('nav_trip')}</span>
               </Link>

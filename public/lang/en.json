@@ -155,5 +155,22 @@
     "lbl_welcome_back": "Welcome Back",
     "lbl_welcome_desc": "Ready to continue your adventure?",
     "plh_confirm_pass": "Confirm Password",
-    "lbl_processing": "Processing..."
+    "lbl_processing": "Processing...",
+    "nav_account": "Account",
+    "acc_title": "Account Settings",
+    "acc_desc": "Manage your profile, preferences, and security settings.",
+    "acc_profile": "Profile Information",
+    "acc_name": "Full Name",
+    "acc_email": "Email Address",
+    "acc_native_lang": "Native Language",
+    "acc_prefs": "Preferences",
+    "acc_app_lang": "App Language",
+    "acc_theme": "App Theme",
+    "acc_theme_light": "Light Mode",
+    "acc_theme_dark": "Dark Mode",
+    "acc_security": "Security",
+    "acc_reset_pass": "Reset Password",
+    "acc_signout": "Sign Out",
+    "acc_del_acc": "Delete Account",
+    "acc_save": "Save Changes"
 }
