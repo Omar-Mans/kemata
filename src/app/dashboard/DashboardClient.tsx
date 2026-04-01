@@ -3,13 +3,86 @@
 import { useLanguage } from '@/contexts/LanguageContext'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-export default function DashboardClient({ user, trips }: { user: any, trips: any[] }) {
+import { createClient } from '@/utils/supabase/client'
+
+export default function DashboardClient({ user: initialUser, trips }: { user: any, trips: any[] }) {
   const { t, language } = useLanguage()
+  const [supabase] = useState(() => createClient())
+  const [user, setUser] = useState(initialUser)
   
   const [activeTrip, setActiveTrip] = useState<any>(null)
   const [completedActs, setCompletedActs] = useState<string[]>([])
   const [progress, setProgress] = useState(0)
   const [nextActivity, setNextActivity] = useState<any>(null)
+
+  // Onboarding states
+  const [showOnboarding, setShowOnboarding] = useState(false)
+  const [setupCountry, setSetupCountry] = useState('')
+  const [setupLang, setSetupLang] = useState('')
+  const [onboardingLoading, setOnboardingLoading] = useState(false)
+
+  const triggerWelcomeEmail = async (currentUser: any) => {
+    if (!currentUser?.email) return
+    try {
+      await fetch('/api/auth/welcome', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          email: currentUser.email, 
+          name: currentUser.user_metadata?.name 
+        })
+      })
+      
+      // Update metadata to prevent duplicate emails
+      const { data: { user: updatedUser } } = await supabase.auth.updateUser({
+        data: { welcome_sent: true }
+      })
+      if (updatedUser) setUser(updatedUser)
+    } catch (e) {
+      console.error('Failed to trigger welcome email:', e)
+    }
+  }
+
+  const handleCompleteSetup = async () => {
+    if (!setupCountry || !setupLang) return
+    setOnboardingLoading(true)
+
+    try {
+      // 1. Update User Metadata in Supabase
+      const { data: { user: updatedUser }, error: updateError } = await supabase.auth.updateUser({
+        data: { 
+          country: setupCountry, 
+          primaryLanguage: setupLang,
+          welcome_sent: true 
+        }
+      })
+
+      if (updateError) throw updateError
+      setUser(updatedUser)
+      setShowOnboarding(false)
+
+      // 2. Trigger Welcome Email
+      await triggerWelcomeEmail(updatedUser)
+
+    } catch (err) {
+      console.error('Error during onboarding:', err)
+    } finally {
+      setOnboardingLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (user) {
+      // Check for missing data (Social Login users)
+      if (!user.user_metadata?.country || !user.user_metadata?.primaryLanguage) {
+        setShowOnboarding(true)
+      } 
+      // User has data but hasn't received welcome email yet (First-time dashboard visit)
+      else if (!user.user_metadata?.welcome_sent) {
+        triggerWelcomeEmail(user)
+      }
+    }
+  }, [user])
 
   useEffect(() => {
     const storedTrip = localStorage.getItem('sawah_trip')
@@ -235,6 +308,136 @@ export default function DashboardClient({ user, trips }: { user: any, trips: any
           </div>
         </div>
       </section>
+
+      {/* ONBOARDING MODAL (FOR MISSING METADATA) */}
+      {showOnboarding && (
+        <div className="onboarding-overlay">
+          <div className="onboarding-card glass-card">
+            <div className="onboarding-header">
+              <h2>{language === 'ar' ? 'أكمل ملفك الشخصي' : 'Complete Your Profile'}</h2>
+              <p>{language === 'ar' ? 'ساعدنا في تخصيص رحلتك عبر مصر.' : 'Help us personalize your journey through Egypt.'}</p>
+            </div>
+            
+            <div className="onboarding-form">
+              <div className="input-group">
+                <label>{language === 'ar' ? 'اللغة الأم' : 'Native Language'}</label>
+                <select value={setupLang} onChange={(e) => setSetupLang(e.target.value)} required>
+                  <option value="" disabled>Select Native Language</option>
+                  <option value="English">English</option>
+                  <option value="Arabic">Arabic</option>
+                  <option value="French">French</option>
+                  <option value="German">German</option>
+                  <option value="Spanish">Spanish</option>
+                </select>
+              </div>
+
+              <div className="input-group">
+                <label>{language === 'ar' ? 'بلد الإقامة' : 'Country of Residence'}</label>
+                <select value={setupCountry} onChange={(e) => setSetupCountry(e.target.value)} required>
+                  <option value="" disabled>Select Country</option>
+                  <option value="USA">United States</option>
+                  <option value="UK">United Kingdom</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Germany">Germany</option>
+                  <option value="France">France</option>
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="UAE">United Arab Emirates</option>
+                  <option value="Egypt">Egypt</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <button 
+                className="btn btn-primary onboarding-btn" 
+                onClick={handleCompleteSetup}
+                disabled={onboardingLoading || !setupCountry || !setupLang}
+              >
+                {onboardingLoading ? (language === 'ar' ? 'جاري الحفظ...' : 'SAVING...') : (language === 'ar' ? 'ابدأ الاستكشاف' : 'START EXPLORING')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        .onboarding-overlay {
+          position: fixed;
+          top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0,0,0,0.8);
+          backdrop-filter: blur(10px);
+          z-index: 5000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        }
+
+        .onboarding-card {
+          width: 100%;
+          max-width: 500px;
+          padding: 40px;
+          border-radius: 30px;
+          border: 1px solid rgba(212,175,55,0.3);
+          animation: modalFadeIn 0.5s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .onboarding-header {
+          text-align: center;
+          margin-bottom: 30px;
+        }
+
+        .onboarding-header h2 {
+          font-family: 'Cairo', sans-serif;
+          color: var(--color-gold-primary);
+          font-size: 2rem;
+          margin-bottom: 10px;
+        }
+
+        .onboarding-header p {
+          color: var(--text-secondary);
+        }
+
+        .onboarding-form {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .input-group label {
+          display: block;
+          margin-bottom: 8px;
+          color: #fff;
+          font-weight: 600;
+          font-size: 0.9rem;
+        }
+
+        .onboarding-form select {
+          width: 100%;
+          padding: 12px 20px;
+          border-radius: 12px;
+          background: rgba(255,255,255,0.05);
+          border: 1px solid rgba(255,255,255,0.1);
+          color: #fff;
+          outline: none;
+          transition: border-color 0.3s;
+        }
+
+        .onboarding-form select:focus {
+          border-color: var(--color-gold-primary);
+        }
+
+        .onboarding-btn {
+          margin-top: 10px;
+          height: 55px;
+          font-size: 1rem;
+          letter-spacing: 1px;
+        }
+      `}</style>
     </main>
   )
 }
