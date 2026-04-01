@@ -119,7 +119,7 @@ export default function DashboardClient({ user, trips }: { user: any, trips: any
                 <p style={{ color: 'var(--text-secondry)', fontSize: '1.1rem', marginBottom: '1.5rem' }}>
                   {t('dash_empty_desc')}
                 </p>
-                <Link href="/dashboard/trips/new" className="btn btn-primary" style={{ padding: '12px 24px', borderRadius: '50px', display: 'flex', gap: '10px', alignItems: 'center', textDecoration: 'none', fontWeight: 700 }}>
+                <Link href="/dashboard/trips/new" className="btn btn-primary" style={{ padding: '12px 24px', borderRadius: '50px', display: 'flex', gap: '10px', alignItems: 'center', textDecoration: 'none', fontWeight: 700, width: 'fit-content' }}>
                   <span>{t('dash_gen_trip')}</span> <i className="fa-solid fa-wand-magic-sparkles"></i>
                 </Link>
               </div>

@@ -83,7 +83,7 @@ export default function Sidebar() {
                 href={activeTrip ? `/dashboard/trips/${activeTrip.trip_id}` : '/dashboard/trips'} 
                 className={`sidebar-link ${pathname.includes('/dashboard/trips/') || pathname === '/dashboard/trips' ? 'active' : ''}`}
               >
-                <i className="fa-solid fa-route" style={{ color: activeTrip ? 'var(--color-gold-primary)' : 'var(--text-secondary)' }}></i> 
+                <i className="fa-solid fa-route"></i> 
                 <span className="hide-sidebar-text">{language === 'ar' ? 'رحلتي' : 'My Journey'}</span>
               </Link>
             </li>
