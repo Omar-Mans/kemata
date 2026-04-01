@@ -8,6 +8,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
+    console.log('Sending welcome email to:', email);
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -48,13 +50,16 @@ export async function POST(request: Request) {
     });
 
     const data = await res.json();
+    console.log('Resend Response:', data);
 
     if (!res.ok) {
+       console.error('Resend Error:', data);
        return NextResponse.json({ error: data }, { status: res.status });
     }
 
     return NextResponse.json({ message: 'Welcome email sent', data });
   } catch (err: any) {
+    console.error('Welcome API Internal Error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

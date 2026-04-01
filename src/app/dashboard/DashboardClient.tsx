@@ -24,7 +24,8 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
   const triggerWelcomeEmail = async (currentUser: any) => {
     if (!currentUser?.email) return
     try {
-      await fetch('/api/auth/welcome', {
+      console.log('Attempting to trigger welcome email for:', currentUser.email);
+      const emailRes = await fetch('/api/auth/welcome', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -33,11 +34,16 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
         })
       })
       
-      // Update metadata to prevent duplicate emails
-      const { data: { user: updatedUser } } = await supabase.auth.updateUser({
-        data: { welcome_sent: true }
-      })
-      if (updatedUser) setUser(updatedUser)
+      const emailData = await emailRes.json();
+      console.log('Welcome Email API Status:', emailRes.status, emailData);
+
+      // Even if email fails (e.g. sandbox), we update the flag so we don't spam the API
+      if (emailRes.ok || emailRes.status === 403 || emailRes.status === 400) {
+        const { data: { user: updatedUser } } = await supabase.auth.updateUser({
+          data: { welcome_sent: true }
+        })
+        if (updatedUser) setUser(updatedUser)
+      }
     } catch (e) {
       console.error('Failed to trigger welcome email:', e)
     }
@@ -320,9 +326,14 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
             
             <div className="onboarding-form">
               <div className="input-group">
-                <label>{language === 'ar' ? 'اللغة الأم' : 'Native Language'}</label>
-                <select value={setupLang} onChange={(e) => setSetupLang(e.target.value)} required>
-                  <option value="" disabled>Select Native Language</option>
+                <label style={{ color: '#fff' }}>{language === 'ar' ? 'اللغة الأم' : 'Native Language'}</label>
+                <select 
+                  value={setupLang} 
+                  onChange={(e) => setSetupLang(e.target.value)} 
+                  required
+                  style={{ backgroundColor: '#ffffff', color: '#000000', fontWeight: 'bold' }}
+                >
+                  <option value="" disabled style={{ color: '#666' }}>Select Native Language</option>
                   <option value="English">English</option>
                   <option value="Arabic">Arabic</option>
                   <option value="French">French</option>
@@ -332,9 +343,14 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
               </div>
 
               <div className="input-group">
-                <label>{language === 'ar' ? 'بلد الإقامة' : 'Country of Residence'}</label>
-                <select value={setupCountry} onChange={(e) => setSetupCountry(e.target.value)} required>
-                  <option value="" disabled>Select Country</option>
+                <label style={{ color: '#fff' }}>{language === 'ar' ? 'بلد الإقامة' : 'Country of Residence'}</label>
+                <select 
+                  value={setupCountry} 
+                  onChange={(e) => setSetupCountry(e.target.value)} 
+                  required
+                  style={{ backgroundColor: '#ffffff', color: '#000000', fontWeight: 'bold' }}
+                >
+                  <option value="" disabled style={{ color: '#666' }}>Select Country</option>
                   <option value="USA">United States</option>
                   <option value="UK">United Kingdom</option>
                   <option value="Canada">Canada</option>
@@ -363,7 +379,7 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
         .onboarding-overlay {
           position: fixed;
           top: 0; left: 0; right: 0; bottom: 0;
-          background: rgba(0,0,0,0.8);
+          background: rgba(0,0,0,0.85);
           backdrop-filter: blur(10px);
           z-index: 5000;
           display: flex;
@@ -377,8 +393,9 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
           max-width: 500px;
           padding: 40px;
           border-radius: 30px;
-          border: 1px solid rgba(212,175,55,0.3);
+          border: 1px solid rgba(212,175,55,0.4);
           animation: modalFadeIn 0.5s ease-out;
+          background: rgba(20,20,20,0.9);
         }
 
         @keyframes modalFadeIn {
@@ -394,47 +411,43 @@ export default function DashboardClient({ user: initialUser, trips }: { user: an
         .onboarding-header h2 {
           font-family: 'Cairo', sans-serif;
           color: var(--color-gold-primary);
-          font-size: 2rem;
+          font-size: 2.2rem;
           margin-bottom: 10px;
         }
 
         .onboarding-header p {
-          color: var(--text-secondary);
+          color: #ccc;
         }
 
         .onboarding-form {
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 25px;
         }
 
         .input-group label {
           display: block;
-          margin-bottom: 8px;
+          margin-bottom: 10px;
           color: #fff;
-          font-weight: 600;
-          font-size: 0.9rem;
+          font-weight: 700;
+          font-size: 1rem;
         }
 
         .onboarding-form select {
           width: 100%;
-          padding: 12px 20px;
+          padding: 15px 20px;
           border-radius: 12px;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          color: #fff;
+          border: 2px solid var(--color-gold-primary);
+          font-size: 1rem;
           outline: none;
-          transition: border-color 0.3s;
-        }
-
-        .onboarding-form select:focus {
-          border-color: var(--color-gold-primary);
+          transition: all 0.3s;
         }
 
         .onboarding-btn {
-          margin-top: 10px;
-          height: 55px;
-          font-size: 1rem;
+          margin-top: 15px;
+          height: 60px;
+          font-size: 1.1rem;
+          font-weight: 800;
           letter-spacing: 1px;
         }
       `}</style>
