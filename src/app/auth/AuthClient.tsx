@@ -265,9 +265,7 @@ export default function AuthClient() {
             {/* OVERLAY LEFT: Shown when in Sign Up Mode (Switch to Sign In) */}
             <div className="auth-overlay-panel overlay-left">
               <h1 className="welcome-gold">Welcome To</h1>
-              <div className="sawah-logo-wrapper">
-                <img src="/assets/guides/SAWAH_Logo.png" alt="SAWAH Logo" className="sawah-logo-img" />
-              </div>
+              <h2 className="sawah-logo-text">SAWAH</h2>
               <p>Sign up and enjoy our site</p>
               <button
                 className="ghost-btn"
@@ -279,9 +277,7 @@ export default function AuthClient() {
 
             {/* OVERLAY RIGHT: Shown when in Sign In Mode (Switch to Sign Up) */}
             <div className="auth-overlay-panel overlay-right">
-              <div className="sawah-logo-wrapper">
-                <img src="/assets/guides/SAWAH_Logo.png" alt="SAWAH Logo" className="sawah-logo-img" />
-              </div>
+              <h2 className="sawah-logo-text">SAWAH</h2>
               <p>Sign up and enjoy our site</p>
               <button
                 className="ghost-btn"
@@ -659,19 +655,13 @@ export default function AuthClient() {
           margin-bottom: 0px;
         }
 
-        .sawah-logo-wrapper {
-          width: 80%;
-          max-width: 350px;
-          margin-bottom: 20px;
-          display: flex;
-          justify-content: center;
-        }
-
-        .sawah-logo-img {
-          width: 100%;
-          height: auto;
-          object-fit: contain;
-          filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.3));
+        .sawah-logo-text {
+          font-family: 'Hertical Sans Texture', sans-serif;
+          font-size: 4.5rem;
+          color: var(--color-gold-primary);
+          letter-spacing: 2px;
+          margin-bottom: 15px;
+          font-weight: normal;
         }
 
         .auth-overlay-panel p {

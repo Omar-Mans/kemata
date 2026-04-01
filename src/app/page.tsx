@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import Link from 'next/link'
 
 
 export default function HomePage() {
@@ -37,9 +38,9 @@ export default function HomePage() {
             {t('hero_subtitle')}
           </p>
           <div className="hero-buttons">
-            <a href="/dashboard" className="btn btn-primary btn-large">
+            <Link href="/auth?type=signin" className="btn btn-primary btn-large">
               {t('hero_btn_start')} <i className="fa-solid fa-arrow-right"></i>
-            </a>
+            </Link>
             <a href="#features" className="btn btn-outline btn-large">
               {t('hero_btn_features')}
             </a>

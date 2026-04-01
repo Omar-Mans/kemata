@@ -212,7 +212,7 @@ img {
 
 .logo {
   font-size: 1.8rem;
-  font-weight: 700;
+  font-weight: normal;
   color: var(--color-gold-primary) !important;
   display: flex;
   align-items: center;
