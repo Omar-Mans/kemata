@@ -4,8 +4,8 @@ import { useState, useEffect, Suspense } from 'react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 
-// Dynamically import MapComponent to avoid SSR errors with Leaflet
-const MapComponent = dynamic(() => import('./MapComponent'), { 
+// Dynamically import BaseMap to avoid SSR errors with Leaflet
+const BaseMap = dynamic(() => import('@/components/features/map/BaseMap'), { 
   ssr: false,
   loading: () => <div className="glass flex items-center justify-center w-full h-full text-primary">Loading Map...</div>
 })
@@ -122,7 +122,7 @@ export function SmartMapContent() {
 
       {/* Map Area */}
       <div className="flex-grow glass overflow-hidden min-h-[500px] relative">
-        <MapComponent lat={center.lat} lng={center.lng} places={places.filter(p => category === 'all' || p.category === category)} />
+        <BaseMap center={[center.lat, center.lng]} places={places.filter(p => category === 'all' || p.category === category)} />
         
         {/* Floating Indicator */}
         <div className="absolute top-4 right-4 z-[500] glass px-3 py-1 text-[10px] text-primary flex items-center gap-2">

@@ -1,7 +1,16 @@
 import Navbar from '@/components/Navbar'
 import SmartMap from '@/components/SmartMap'
+import { createClient } from '@/utils/supabase/server'
+import { redirect } from 'next/navigation'
 
-export default function MapPage() {
+export default async function MapPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/')
+  }
+
   return (
     <main className="min-h-screen bg-[var(--gradient-hero)] pt-24 pb-12 px-6">
       <Navbar />

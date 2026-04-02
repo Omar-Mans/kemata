@@ -1,6 +1,7 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import defaultEn from '../../public/lang/en.json'
 
 type Translations = Record<string, string>
 
@@ -13,8 +14,8 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType>({
   language: 'en',
-  translations: {},
-  t: (key) => key,
+  translations: defaultEn,
+  t: (key) => defaultEn[key as keyof typeof defaultEn] || key,
   changeLanguage: () => {},
 })
 
@@ -22,7 +23,7 @@ export const useLanguage = () => useContext(LanguageContext)
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<string>('en')
-  const [translations, setTranslations] = useState<Translations>({})
+  const [translations, setTranslations] = useState<Translations>(defaultEn)
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
@@ -31,12 +32,19 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLanguage(savedLang)
     
     // Set global attributes
+    document.dir = savedLang === 'ar' ? 'rtl' : 'ltr'
     document.documentElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr'
     document.documentElement.lang = savedLang
   }, [])
 
   useEffect(() => {
     if (!isClient) return
+    
+    if (language === 'en') {
+      setTranslations(defaultEn)
+      return
+    }
+
     const fetchTranslations = async () => {
       try {
         const res = await fetch(`/lang/${language}.json`)
@@ -53,6 +61,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const changeLanguage = (lang: string) => {
     setLanguage(lang)
     localStorage.setItem('sawah_lang', lang)
+    document.dir = lang === 'ar' ? 'rtl' : 'ltr'
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
     document.documentElement.lang = lang
   }
@@ -60,8 +69,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const t = (key: string) => {
     return translations[key] || key
   }
-
-  if (!isClient) return <>{children}</>
 
   return (
     <LanguageContext.Provider value={{ language, translations, t, changeLanguage }}>

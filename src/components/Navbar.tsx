@@ -189,18 +189,48 @@ export default function Navbar({
 
         <div className={`nav-actions ${isMenuOpen ? 'active' : ''}`}>
           
-          <button 
-            onClick={() => {
-              // Toggle between English and the user's native language (defaulting to Arabic)
-              const nativeLang = user?.user_metadata?.language || 'ar'
-              changeLanguage(language === 'en' ? nativeLang : 'en')
-            }} 
-            className="icon-btn" 
-            title="Toggle Language"
-            style={{ fontWeight: 800, fontSize: '0.90rem', padding: '0.4rem', borderRadius: '4px' }}
-          >
-            {language === 'en' ? (user?.user_metadata?.language || 'AR').toUpperCase() : 'EN'}
-          </button>
+          {!isDashboard ? (
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <select
+                value={language}
+                onChange={(e) => changeLanguage(e.target.value)}
+                title="Select Language"
+                className="custom-lang-select"
+              >
+                {langs.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+              <i className="fa-solid fa-chevron-down" style={{ position: 'absolute', right: '0.6rem', fontSize: '0.7rem', color: 'var(--color-gold-primary)', pointerEvents: 'none' }}></i>
+            </div>
+          ) : (
+            <button 
+              onClick={() => {
+                const navCodeMapping: Record<string, string> = {
+                  'English': 'en', 'Arabic': 'ar', 'French': 'fr', 'German': 'de',
+                  'Spanish': 'es', 'Italian': 'it', 'Russian': 'ru', 'Chinese': 'zh'
+                };
+                const userLangRaw = user?.user_metadata?.language || 'Arabic';
+                const nativeLangCode = navCodeMapping[userLangRaw] || 'ar';
+                changeLanguage(language === 'en' ? nativeLangCode : 'en');
+              }} 
+              className="icon-btn" 
+              title="Toggle Language"
+              style={{ fontWeight: 800, fontSize: '0.90rem', padding: '0.4rem', borderRadius: '4px' }}
+            >
+              {(() => {
+                const navCodeMapping: Record<string, string> = {
+                  'English': 'en', 'Arabic': 'ar', 'French': 'fr', 'German': 'de',
+                  'Spanish': 'es', 'Italian': 'it', 'Russian': 'ru', 'Chinese': 'zh'
+                };
+                const userLangRaw = user?.user_metadata?.language || 'Arabic';
+                const nativeLangCode = navCodeMapping[userLangRaw] || 'ar';
+                return language === 'en' ? nativeLangCode.toUpperCase() : 'EN';
+              })()}
+            </button>
+          )}
           
           <button onClick={toggleTheme} className="icon-btn" aria-label="Toggle Dark Mode">
             <i className={`fa-solid ${theme === 'dark' ? 'fa-moon' : 'fa-sun'}`} style={{ color: 'var(--color-toggle-mode)' }}></i>
@@ -243,6 +273,40 @@ export default function Navbar({
         </button>
       </div>
     </nav>
+    <style jsx>{`
+      .custom-lang-select {
+        background-color: #000;
+        color: #fff;
+        border: 1px solid var(--color-gold-primary);
+        border-radius: 6px;
+        padding: 0.4rem 1.4rem 0.4rem 0.8rem;
+        font-size: 0.90rem;
+        font-weight: 600;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        transition: all 0.3s ease;
+      }
+
+      .custom-lang-select:hover {
+        color: var(--color-gold-primary);
+        box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+      }
+
+      .custom-lang-select option {
+        background-color: #000;
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .custom-lang-select option:hover,
+      .custom-lang-select option:focus,
+      .custom-lang-select option:active,
+      .custom-lang-select option:checked {
+        color: var(--color-gold-primary) !important;
+        background-color: #111 !important;
+      }
+    `}</style>
     </>
   )
 }

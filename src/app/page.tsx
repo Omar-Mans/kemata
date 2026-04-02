@@ -136,7 +136,7 @@ export default function HomePage() {
 
           <div className="footer-links">
             <div className="link-group">
-              <h4>Quick Links</h4>
+              <h4>{t('lbl_quick_links') || 'Quick Links'}</h4>
               <ul>
                 <li><a href="#home">{t('nav_home')}</a></li>
                 <li><a href="#features">{t('nav_features')}</a></li>
@@ -148,13 +148,13 @@ export default function HomePage() {
               <ul>
                 <li><i className="fa-solid fa-envelope mr-2"></i> support@sawah.com</li>
                 <li><i className="fa-solid fa-phone mr-2"></i> +20 123 456 7890</li>
-                <li><i className="fa-solid fa-location-dot mr-2"></i> Cairo, Egypt</li>
+                <li><i className="fa-solid fa-location-dot mr-2"></i> {t('lbl_cairo_egypt') || 'Cairo, Egypt'}</li>
               </ul>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <p>&copy; 2026 SAWAH. All rights reserved.</p>
+          <p>{t('lbl_copyright') || '© 2026 SAWAH. All rights reserved.'}</p>
         </div>
       </footer>
     </>

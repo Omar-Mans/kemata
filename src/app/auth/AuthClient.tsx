@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/client'
 import { useLanguage } from '@/contexts/LanguageContext'
 import Link from 'next/link'
 import Image from 'next/image'
+import { getURL } from '@/utils/url'
 
 export default function AuthClient() {
   const router = useRouter()
@@ -25,6 +26,8 @@ export default function AuthClient() {
 
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [isVerifying, setIsVerifying] = useState(false)
+  const [otpToken, setOtpToken] = useState('')
   const [supabase] = useState(() => createClient())
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export default function AuthClient() {
     const { error: socialError } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`
+        redirectTo: `${getURL()}/auth/callback`
       }
     })
     if (socialError) {
@@ -85,8 +88,27 @@ export default function AuthClient() {
     if (signUpError) {
       setError(signUpError.message)
       setLoading(false)
-    } else if (!data.session) {
-      setError('Success! Please check your email to confirm your account.')
+    } else {
+      // Switch to Verification Mode
+      setIsVerifying(true)
+      setLoading(false)
+      setError('') // Clear any error since we succeeded in sending
+    }
+  }
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+
+    const { data, error: verifyError } = await supabase.auth.verifyOtp({
+      email,
+      token: otpToken,
+      type: 'signup'
+    })
+
+    if (verifyError) {
+      setError(verifyError.message)
       setLoading(false)
     } else {
       window.location.href = '/dashboard'
@@ -98,7 +120,7 @@ export default function AuthClient() {
     setError('')
     setLoading(true)
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
+      redirectTo: `${getURL()}/auth/reset-password`,
     })
     if (resetError) {
       setError(resetError.message)
@@ -112,9 +134,14 @@ export default function AuthClient() {
   return (
     <>
       {/* Sleek, Integrated Back Link (Always on Top) */}
-      <Link href="/" className="back-link-integrated" title="Back to Home">
-        <i className="fa-solid fa-long-arrow-left"></i>
-        <span>Back to Home</span>
+      <Link 
+        href="/" 
+        className="back-link-integrated" 
+        style={{ [language === 'ar' ? 'right' : 'left']: '30px' }}
+        title={t('lbl_back_home') || 'Back to Home'}
+      >
+        <i className={`fa-solid ${language === 'ar' ? 'fa-long-arrow-right' : 'fa-long-arrow-left'}`}></i>
+        <span>{t('lbl_back_home') || 'Back to Home'}</span>
       </Link>
 
       {loading && (
@@ -127,27 +154,27 @@ export default function AuthClient() {
         {/* === SIGN IN / FORGOT PASSWORD FORM (LEFT HALF) === */}
         <div className="auth-form-container sign-in-container">
           {isForgotPassword ? (
-            <form className="auth-form" onSubmit={handleForgotPassword}>
-              <h1>Reset Password</h1>
-              <span className="auth-subtitle">Enter your email and we'll send a reset link</span>
+            <form className="auth-form" onSubmit={handleForgotPassword} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+              <h1>{t('lbl_reset_password') || 'Reset Password'}</h1>
+              <span className="auth-subtitle">{t('lbl_enter_email_reset') || 'Enter your email and we\'ll send a reset link'}</span>
               
               <div className="input-group">
-                <input type="email" placeholder="Enter E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <input type="email" placeholder={t('plh_email') || 'Enter E-mail'} value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
 
               <button type="submit" className="auth-submit-btn" disabled={loading}>
-                {loading ? 'SENDING...' : 'SEND RESET LINK'}
+                {loading ? (t('lbl_processing') || 'SENDING...') : (t('lbl_reset_password_btn') || 'SEND RESET LINK')}
               </button>
               
               <button type="button" className="forgot-password" onClick={() => setIsForgotPassword(false)}>
-                Back to Sign In
+                {t('lbl_back_to_signin') || 'Back to Sign In'}
               </button>
               
               {error && <p className="auth-error">{error}</p>}
             </form>
           ) : (
-            <form className="auth-form" onSubmit={handleLogin}>
-              <h1>Sign In</h1>
+            <form className="auth-form" onSubmit={handleLogin} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+              <h1>{t('lbl_sign_in') || 'Sign In'}</h1>
 
               <div className="social-container">
                 <button type="button" className="social-btn" onClick={() => handleSocialLogin('google')}>
@@ -158,29 +185,29 @@ export default function AuthClient() {
                 </button>
               </div>
 
-              <span className="auth-subtitle">Sign in With Email & Password</span>
+              <span className="auth-subtitle">{t('lbl_sign_in_with_email') || 'Sign in With Email & Password'}</span>
 
               <div className="input-group">
-                <input type="email" placeholder="Enter E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <input type="email" placeholder={t('plh_email') || 'Enter E-mail'} value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
               <div className="input-group">
-                <input type="password" placeholder="Enter Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <input type="password" placeholder={t('plh_pass') || 'Enter Password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
 
               <button type="button" className="forgot-password" onClick={() => setIsForgotPassword(true)}>
-                Forget Password?
+                {t('lbl_forgot_pass') || 'Forget Password?'}
               </button>
 
               <button type="submit" className="auth-submit-btn" disabled={loading}>
-                {loading ? 'PROCESSING...' : 'SIGN IN'}
+                {loading ? (t('lbl_processing') || 'PROCESSING...') : (t('lbl_sign_in') || 'SIGN IN')}
               </button>
 
               {error && isSignIn && <p className="auth-error">{error}</p>}
 
               {/* Mobile Switch (Hidden on Desktop) */}
               <div className="mobile-switch">
-                <span>Don't have an account?</span>
-                <button type="button" onClick={() => { setIsSignIn(false); setIsForgotPassword(false); }}>Sign Up</button>
+                <span>{t('lbl_dont_have_acc') || 'Don\'t have an account?'}</span>
+                <button type="button" onClick={() => { setIsSignIn(false); setIsForgotPassword(false); }}>{t('lbl_sign_up') || 'Sign Up'}</button>
               </div>
             </form>
           )}
@@ -188,102 +215,133 @@ export default function AuthClient() {
 
         {/* === SIGN UP FORM (RIGHT HALF) === */}
         <div className="auth-form-container sign-up-container">
-          <form className="auth-form scrollable-form" onSubmit={handleSignup}>
-            <h1>Create Account</h1>
+          {isVerifying ? (
+            <form className="auth-form" onSubmit={handleVerifyOtp} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+              <h1 className="welcome-gold">{t('lbl_verify_title') || 'Verify Account'}</h1>
+              <span className="auth-subtitle">{t('lbl_verify_desc') || 'Enter the 6-digit code sent to your email'}</span>
+              
+              <div className="input-group">
+                <input 
+                  type="text" 
+                  placeholder={t('plh_otp') || 'Enter Code'} 
+                  value={otpToken} 
+                  onChange={(e) => setOtpToken(e.target.value)} 
+                  required 
+                  maxLength={6}
+                  style={{ textAlign: 'center', letterSpacing: '8px', fontSize: '1.5rem', fontWeight: 'bold' }}
+                />
+              </div>
 
-            <div className="social-container">
-              <button type="button" className="social-btn" onClick={() => handleSocialLogin('google')}>
-                <img src="/assets/guides/Google.png" alt="Google" className="social-icon-img" />
+              <button type="submit" className="auth-submit-btn" disabled={loading}>
+                {loading ? (t('lbl_processing') || 'VERIFYING...') : (t('btn_verify') || 'VERIFY & START')}
               </button>
-              <button type="button" className="social-btn" onClick={() => handleSocialLogin('apple')}>
-                <img src="/assets/guides/Apple.png" alt="Apple" className="social-icon-img" />
+
+              <button type="button" className="forgot-password" onClick={() => setIsVerifying(false)}>
+                {t('lbl_back_home') || 'Cancel'}
               </button>
-            </div>
 
-            <span className="auth-subtitle">Register with E-mail</span>
+              {error && <p className="auth-error">{error}</p>}
+            </form>
+          ) : (
+            <form className="auth-form scrollable-form" onSubmit={handleSignup} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+              <h1>{t('lbl_create_account') || 'Create Account'}</h1>
 
-            <div className="scroll-inputs">
-              <div className="input-group">
-                <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} required />
+              <div className="social-container">
+                <button type="button" className="social-btn" onClick={() => handleSocialLogin('google')}>
+                  <img src="/assets/guides/Google.png" alt="Google" className="social-icon-img" />
+                </button>
+                <button type="button" className="social-btn" onClick={() => handleSocialLogin('apple')}>
+                  <img src="/assets/guides/Apple.png" alt="Apple" className="social-icon-img" />
+                </button>
               </div>
-              <div className="input-group">
-                <input type="email" placeholder="Enter E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
-              </div>
-              <div className="input-group">
-                <input type="password" placeholder="Enter Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              </div>
-              <div className="input-group">
-                <input type="password" placeholder="Confirm Password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-              </div>
-              <div className="input-group">
-                <select value={primaryLanguage} onChange={(e) => setPrimaryLanguage(e.target.value)} required>
-                  <option value="" disabled>Select Native Language</option>
-                  <option value="English">English</option>
-                  <option value="Arabic">Arabic</option>
-                  <option value="French">French</option>
-                  <option value="German">German</option>
-                  <option value="Spanish">Spanish</option>
-                  <option value="Italian">Italian</option>
-                  <option value="Russian">Russian</option>
-                  <option value="Chinese">Chinese</option>
-                </select>
-              </div>
-              <div className="input-group">
-                <select value={country} onChange={(e) => setCountry(e.target.value)} required>
-                  <option value="" disabled>Select Country</option>
-                  <option value="USA">United States</option>
-                  <option value="UK">United Kingdom</option>
-                  <option value="Canada">Canada</option>
-                  <option value="Germany">Germany</option>
-                  <option value="France">France</option>
-                  <option value="Saudi Arabia">Saudi Arabia</option>
-                  <option value="UAE">United Arab Emirates</option>
-                  <option value="Egypt">Egypt</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-            </div>
 
-            <button type="submit" className="auth-submit-btn" disabled={loading}>
-              {loading ? 'PROCESSING...' : 'SIGN UP'}
-            </button>
+              <span className="auth-subtitle">{t('lbl_register_with_email') || 'Register with E-mail'}</span>
 
-            {error && !isSignIn && <p className="auth-error">{error}</p>}
+              <div className="scroll-inputs">
+                <div className="input-group">
+                  <input type="text" placeholder={t('plh_name') || 'Full Name'} value={name} onChange={(e) => setName(e.target.value)} required />
+                </div>
+                <div className="input-group">
+                  <input type="email" placeholder={t('plh_email') || 'Enter E-mail'} value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </div>
+                <div className="input-group">
+                  <input type="password" placeholder={t('plh_pass') || 'Enter Password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
+                </div>
+                <div className="input-group">
+                  <input type="password" placeholder={t('plh_confirm_pass') || 'Confirm Password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+                </div>
+                <div className="input-group">
+                  <select value={primaryLanguage} onChange={(e) => setPrimaryLanguage(e.target.value)} required>
+                    <option value="" disabled>{t('ph_lang') || 'Select Native Language'}</option>
+                    <option value="English">{t('lang_en') || 'English'}</option>
+                    <option value="Arabic">{t('lang_ar') || 'Arabic'}</option>
+                    <option value="French">{t('lang_fr') || 'French'}</option>
+                    <option value="German">{t('lang_de') || 'German'}</option>
+                    <option value="Spanish">{t('lang_es') || 'Spanish'}</option>
+                    <option value="Italian">{t('lang_it') || 'Italian'}</option>
+                    <option value="Russian">{t('lang_ru') || 'Russian'}</option>
+                    <option value="Chinese">{t('lang_zh') || 'Chinese'}</option>
+                  </select>
+                </div>
+                <div className="input-group">
+                  <select value={country} onChange={(e) => setCountry(e.target.value)} required>
+                    <option value="" disabled>{t('ph_country') || 'Select Country'}</option>
+                    <option value="USA">{t('country_usa') || 'United States'}</option>
+                    <option value="UK">{t('country_uk') || 'United Kingdom'}</option>
+                    <option value="Canada">{t('country_canada') || 'Canada'}</option>
+                    <option value="Germany">{t('country_germany') || 'Germany'}</option>
+                    <option value="France">{t('country_france') || 'France'}</option>
+                    <option value="Saudi Arabia">{t('country_ksa') || 'Saudi Arabia'}</option>
+                    <option value="UAE">{t('country_uae') || 'United Arab Emirates'}</option>
+                    <option value="Egypt">{t('country_egypt') || 'Egypt'}</option>
+                    <option value="Other">{t('country_other') || 'Other'}</option>
+                  </select>
+                </div>
+              </div>
 
-            {/* Mobile Switch (Hidden on Desktop) */}
-            <div className="mobile-switch">
-              <span>Already have an account?</span>
-              <button type="button" onClick={() => setIsSignIn(true)}>Sign In</button>
-            </div>
-          </form>
+              <button type="submit" className="auth-submit-btn" disabled={loading}>
+                {loading ? (t('lbl_processing') || 'PROCESSING...') : (t('lbl_sign_up') || 'SIGN UP')}
+              </button>
+
+              {error && !isSignIn && <p className="auth-error">{error}</p>}
+
+              {/* Mobile Switch (Hidden on Desktop) */}
+              <div className="mobile-switch">
+                <span>{t('lbl_already_acc') || 'Already have an account?'}</span>
+                <button type="button" onClick={() => setIsSignIn(true)}>{t('lbl_sign_in') || 'Sign In'}</button>
+              </div>
+            </form>
+          )}
         </div>
 
         {/* === OVERLAY PANELS (BLACK ANIMATED SPLIT) === */}
-        <div className="auth-overlay-container">
+        {/* Force LTR on this absolute positioning overlay so Coordinate math does not break in Arabic RTL Mode */}
+        <div className="auth-overlay-container" dir="ltr">
           <div className="auth-overlay">
 
             {/* OVERLAY LEFT: Shown when in Sign Up Mode (Switch to Sign In) */}
             <div className="auth-overlay-panel overlay-left">
-              <h1 className="welcome-gold">Welcome To</h1>
+              <h1 className="welcome-gold">{t('lbl_welcome_back') || 'Welcome Back'}</h1>
               <h2 className="sawah-logo-text">SAWAH</h2>
-              <p>Sign up and enjoy our site</p>
+              <p>{t('lbl_welcome_desc') || 'To keep connected with us please log in with your personal info'}</p>
               <button
                 className="ghost-btn"
                 onClick={() => setIsSignIn(true)}
               >
-                SIGN IN
+                {t('lbl_sign_in') || 'SIGN IN'}
               </button>
             </div>
 
             {/* OVERLAY RIGHT: Shown when in Sign In Mode (Switch to Sign Up) */}
             <div className="auth-overlay-panel overlay-right">
+              <h1 className="welcome-gold">{t('lbl_welcome_to') || 'Welcome To'}</h1>
               <h2 className="sawah-logo-text">SAWAH</h2>
-              <p>Sign up and enjoy our site</p>
+              <p>{t('lbl_signup_enjoy') || 'Enter your personal details and start your journey with us'}</p>
               <button
                 className="ghost-btn"
                 onClick={() => setIsSignIn(false)}
               >
-                SIGN UP
+                {t('lbl_sign_up') || 'SIGN UP'}
               </button>
             </div>
 
@@ -304,7 +362,6 @@ export default function AuthClient() {
         :global(.back-link-integrated) {
           position: fixed;
           top: 30px;
-          left: 30px;
           z-index: 100000;
           color: var(--color-gold-primary);
           font-size: 1.1rem;
@@ -411,13 +468,13 @@ export default function AuthClient() {
           display: flex;
           flex-direction: column;
           width: 100%;
-          max-height: 40vh;
+          max-height: 45vh;
           overflow-y: auto;
           gap: 15px;
           padding-right: 5px;
           margin-bottom: 20px;
         }
-        
+
         .global-loader {
           position: fixed;
           inset: 0;
@@ -650,14 +707,14 @@ export default function AuthClient() {
 
         .welcome-gold {
           color: var(--color-gold-primary);
-          font-size: 3rem;
+          font-size: clamp(1.8rem, 4vw, 3rem);
           font-weight: 400;
           margin-bottom: 0px;
         }
 
         .sawah-logo-text {
           font-family: 'Hertical Sans Texture', sans-serif;
-          font-size: 4.5rem;
+          font-size: clamp(2.5rem, 6vw, 4.5rem);
           color: var(--color-gold-primary);
           letter-spacing: 2px;
           margin-bottom: 15px;
@@ -665,11 +722,11 @@ export default function AuthClient() {
         }
 
         .auth-overlay-panel p {
-          font-size: 1.1rem;
+          font-size: clamp(0.9rem, 1.5vw, 1.1rem);
           font-weight: 300;
           line-height: 20px;
           letter-spacing: 0.5px;
-          margin: 20px 0 40px;
+          margin: 10px 0 30px;
           color: #e0e0e0;
         }
 
@@ -700,8 +757,6 @@ export default function AuthClient() {
         @media (max-width: 768px) {
           :global(.back-link-integrated) {
             top: 20px;
-            left: 15px;
-            font-size: 1rem;
             background: rgba(0,0,0,0.4);
             backdrop-filter: blur(5px);
             border: 1px solid rgba(212, 175, 55, 0.1);
