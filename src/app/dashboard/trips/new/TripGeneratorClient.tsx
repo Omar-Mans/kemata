@@ -187,26 +187,40 @@ export default function TripGeneratorClient() {
           ))}
         </div>
       ) : (
-        <div className="glass-card animate-slide-up" style={{ padding: '40px', borderRadius: '24px', position: 'relative' }}>
+        <div className="mode-wrapper animate-slide-up" style={{ width: '100%' }}>
           
-          {/* Back Button */}
-          <button 
-            onClick={() => setMode('SELECTION')} 
-            style={{
-              position: 'absolute', top: '20px', 
-              [language === 'ar' ? 'right' : 'left']: '20px',
-              background: 'rgba(255,255,255,0.05)', color: 'var(--text-main)', border: '1px solid var(--glass-border)',
-              padding: '8px 16px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '8px', zIndex: 10,
-              cursor: 'pointer', transition: 'all 0.2s'
-            }}
-            onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
-            onMouseOut={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
-          >
-            <i className={`fa-solid fa-arrow-${language === 'ar' ? 'right' : 'left'}`}></i>
-            {language === 'ar' ? 'رجوع للخيارات' : 'Back to Options'}
-          </button>
+          {/* Back Button Row */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: language === 'ar' ? 'flex-end' : 'flex-start',
+            marginBottom: '30px',
+            padding: '0 20px'
+          }}>
+            <button 
+              onClick={() => setMode('SELECTION')} 
+              style={{
+                background: 'rgba(255,255,255,0.05)', color: 'var(--text-main)', border: '1px solid var(--glass-border)',
+                padding: '12px 24px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '10px',
+                cursor: 'pointer', transition: 'all 0.3s', fontWeight: 600
+              }}
+              onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+              onMouseOut={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+            >
+              <i className={`fa-solid fa-arrow-${language === 'ar' ? 'right' : 'left'}`}></i>
+              {language === 'ar' ? 'رجوع للخيارات' : 'Back to Options'}
+            </button>
+          </div>
 
-          <div style={{ marginTop: '40px' }}>
+          <div 
+            className={mode === 'AI' ? "" : "glass-card"} 
+            style={{ 
+              padding: mode === 'AI' ? '0 20px' : '40px', 
+              borderRadius: '24px',
+              background: mode === 'AI' ? 'transparent' : undefined,
+              border: mode === 'AI' ? 'none' : undefined,
+              boxShadow: mode === 'AI' ? 'none' : undefined
+            }}
+          >
             
         {/* ===================== AI MODE WIZARD ===================== */}
         {mode === 'AI' && (
