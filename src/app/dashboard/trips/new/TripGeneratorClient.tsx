@@ -98,7 +98,7 @@ export default function TripGeneratorClient() {
       const data = await res.json()
       if (data.status === 'success') {
         localStorage.setItem('sawah_trip', JSON.stringify(data.data))
-        router.push(`/trips/${data.data.trip_id}`)
+        router.push(`/dashboard/trips/${data.data.trip_id}`)
       }
     } catch (err) {
       console.error(err)
@@ -109,7 +109,7 @@ export default function TripGeneratorClient() {
 
   const handleSelectReadyTrip = (trip: any) => {
     localStorage.setItem('sawah_trip', JSON.stringify(trip))
-    router.push(`/trips/${trip.trip_id}`)
+    router.push(`/dashboard/trips/${trip.trip_id}`)
   }
 
   const handleSaveCustomTrip = () => {
@@ -121,7 +121,7 @@ export default function TripGeneratorClient() {
       totalBudget: customDays.reduce((sum, day) => sum + day.activities.reduce((s, a) => s + a.price, 0), 0)
     }
     localStorage.setItem('sawah_trip', JSON.stringify(tripData))
-    router.push(`/trips/${tripData.trip_id}`)
+    router.push(`/dashboard/trips/${tripData.trip_id}`)
   }
 
   const addCustomActivity = (activity: any) => {
