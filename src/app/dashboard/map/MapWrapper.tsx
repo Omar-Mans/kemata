@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 
 const SawahMap = dynamic(
-  () => import('@/components/features/map/BaseMap'),
+  () => import('@/components/SawahMap'),
   { 
     ssr: false, 
     loading: () => (

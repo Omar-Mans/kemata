@@ -25,7 +25,7 @@ export function MapUpdater({ center, zoom }: { center: [number, number], zoom: n
 }
 
 export function BaseMapContent({ 
-  places = [], 
+  places, 
   center = [30.0444, 31.2357], 
   zoom = 11,
   children 
@@ -50,7 +50,7 @@ export function BaseMapContent({
   // Merge static mocked places with passed places if places is empty?
   // Let's rely strictly on the places prop to be generic, 
   // but if it's empty, use touristPlaces for fallback testing.
-  const displayPlaces = places && places.length > 0 ? places : touristPlaces;
+  const displayPlaces = places !== undefined ? places : touristPlaces;
 
   return (
     <div className="relative w-full h-full rounded-xl overflow-hidden shadow-lg border border-yellow-500/20"> 
