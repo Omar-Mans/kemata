@@ -21,8 +21,8 @@ export default async function DashboardTripPage(props: {
     <div className="dashboard-layout">
       <Navbar isDashboard={true} />
       <Sidebar />
-      <div className="dashboard-main h-screen overflow-y-auto" style={{ paddingTop: '100px', paddingLeft: '20px', paddingRight: '20px', minHeight: '100vh' }}>
-         <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+      <div className="dashboard-main">
+         <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto', paddingTop: '100px' }}>
             <TripViewer id={id} isDashboard={true} />
          </div>
       </div>
