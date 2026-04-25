@@ -27,7 +27,7 @@ export default function TripModal({ onClose }: { onClose: () => void }) {
       if (data.status === 'success') {
         // Store trip data and navigate
         localStorage.setItem('sawah_trip', JSON.stringify(data.data))
-        router.push(`/trips/${data.trip_id}`)
+        router.push(`/dashboard/trips/${data.data.trip_id}`)
         onClose()
       } else {
         setError(data.message || 'Failed to generate trip')
