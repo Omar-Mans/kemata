@@ -30,7 +30,7 @@ export async function POST(request: Request) {
               Whether you're exploring the Pyramids or navigating the Nile, SAWAH is here to be your ultimate guide.
             </p>
             <div style="margin: 40px 0;">
-              <a href="https://sawah-beryl.vercel.app/dashboard" style="
+              <a href="http://localhost:3000/dashboard" style="
                 background-color: #D4AF37;
                 color: #000;
                 padding: 15px 35px;
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
                 border-radius: 50px;
                 text-transform: uppercase;
                 font-size: 14px;
-              ">Go to Your Dashboard</a>
+              ">Go to Your Local Dashboard</a>
             </div>
             <p style="font-size: 12px; color: #666666; margin-top: 40px;">
               If you have any questions, our AI Assistant is available 24/7.

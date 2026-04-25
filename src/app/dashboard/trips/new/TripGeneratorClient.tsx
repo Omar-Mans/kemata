@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLanguage } from '@/contexts/LanguageContext'
 
-type GenMode = 'AI' | 'READY' | 'CUSTOM'
+type GenMode = 'SELECTION' | 'AI' | 'READY' | 'CUSTOM'
 
 const READY_TRIPS = [
   {
@@ -40,7 +40,7 @@ export default function TripGeneratorClient() {
   const { language } = useLanguage()
   const router = useRouter()
   
-  const [mode, setMode] = useState<GenMode>('AI')
+  const [mode, setMode] = useState<GenMode>('SELECTION')
   const [loading, setLoading] = useState(false)
 
   // AI Form Wizard State
@@ -150,34 +150,64 @@ export default function TripGeneratorClient() {
         </p>
       </div>
 
-      {/* Mode Selector */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginBottom: '40px', flexWrap: 'wrap' }}>
-        {[
-          { id: 'AI', icon: 'fa-wand-magic-sparkles', ar: 'السفر بالذكاء الاصطناعي', en: 'AI Trip Wizard' },
-          { id: 'READY', icon: 'fa-box-open', ar: 'رحلات جاهزة', en: 'Ready Packages' },
-          { id: 'CUSTOM', icon: 'fa-hammer', ar: 'بناء رحلة مخصصة', en: 'Custom Builder' },
-        ].map(m => (
-          <button 
-            key={m.id} 
-            onClick={() => setMode(m.id as GenMode)}
-            style={{
-              padding: '12px 24px', borderRadius: '50px', cursor: 'pointer', 
-              display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 700,
-              background: mode === m.id ? 'var(--color-gold-primary)' : 'rgba(255,255,255,0.05)',
-              color: mode === m.id ? 'var(--color-black-bg)' : 'var(--text-main)',
-              border: mode === m.id ? 'none' : '1px solid var(--glass-border)',
-              transition: 'all 0.3s ease'
-            }}
-          >
-            <i className={`fa-solid ${m.icon}`}></i> 
-            {language === 'ar' ? m.ar : m.en}
-          </button>
-        ))}
-      </div>
-
       {/* Content Areas */}
-      <div className="glass-card" style={{ padding: '40px', borderRadius: '24px' }}>
-        
+      {mode === 'SELECTION' ? (
+        <div className="animate-slide-up" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '30px', maxWidth: '1100px', margin: '0 auto', padding: '0 20px' }}>
+          {[
+            { id: 'AI', icon: 'fa-wand-magic-sparkles', ar: 'السفر بالذكاء الاصطناعي', en: 'AI Trip Wizard', d_ar: 'دع الذكاء الاصطناعي يخطط رحلتك بالكامل بناءً على تفضيلاتك.', d_en: 'Let AI plan your entire journey based on your preferences.' },
+            { id: 'READY', icon: 'fa-box-open', ar: 'رحلات جاهزة', en: 'Ready Packages', d_ar: 'اختر من باقات السفر المعدة مسبقاً والمختبرة من قبل خبراء.', d_en: 'Choose from pre-made travel packages curated by experts.' },
+            { id: 'CUSTOM', icon: 'fa-hammer', ar: 'بناء رحلة مخصصة', en: 'Custom Builder', d_ar: 'صمم رحلتك بنفسك خطوة بخطوة واختر الأنشطة التي تفضلها.', d_en: 'Design your trip yourself step by step and choose your activities.' },
+          ].map(m => (
+            <div 
+              key={m.id} 
+              onClick={() => setMode(m.id as GenMode)} 
+              className="sawah-souvenir-card" 
+              style={{
+                padding: '40px 30px', borderRadius: '24px', cursor: 'pointer',
+                background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
+                transition: 'all 0.3s ease'
+              }}
+            >
+              <div style={{
+                width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(212,175,55,0.1)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px',
+                border: '1px solid var(--color-gold-primary)', color: 'var(--color-gold-primary)', fontSize: '2rem',
+                transition: 'transform 0.3s'
+              }} className="icon-container">
+                <i className={`fa-solid ${m.icon}`}></i>
+              </div>
+              <h3 style={{ fontSize: '1.5rem', marginBottom: '15px', color: 'var(--text-main)', fontWeight: 800 }}>
+                {language === 'ar' ? m.ar : m.en}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6' }}>
+                {language === 'ar' ? m.d_ar : m.d_en}
+              </p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="glass-card animate-slide-up" style={{ padding: '40px', borderRadius: '24px', position: 'relative' }}>
+          
+          {/* Back Button */}
+          <button 
+            onClick={() => setMode('SELECTION')} 
+            style={{
+              position: 'absolute', top: '20px', 
+              [language === 'ar' ? 'right' : 'left']: '20px',
+              background: 'rgba(255,255,255,0.05)', color: 'var(--text-main)', border: '1px solid var(--glass-border)',
+              padding: '8px 16px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '8px', zIndex: 10,
+              cursor: 'pointer', transition: 'all 0.2s'
+            }}
+            onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+            onMouseOut={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+          >
+            <i className={`fa-solid fa-arrow-${language === 'ar' ? 'right' : 'left'}`}></i>
+            {language === 'ar' ? 'رجوع للخيارات' : 'Back to Options'}
+          </button>
+
+          <div style={{ marginTop: '40px' }}>
+            
         {/* ===================== AI MODE WIZARD ===================== */}
         {mode === 'AI' && (
           <div className="animate-slide-up" style={{ maxWidth: '800px', margin: '0 auto' }}>
@@ -496,7 +526,9 @@ export default function TripGeneratorClient() {
           </div>
         )}
 
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

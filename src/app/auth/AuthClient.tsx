@@ -82,7 +82,10 @@ export default function AuthClient() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name, primaryLanguage, country } }
+      options: { 
+        data: { name, primaryLanguage, country },
+        redirectTo: `${getURL()}/auth/callback`
+      }
     })
 
     if (signUpError) {
