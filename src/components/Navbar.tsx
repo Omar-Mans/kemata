@@ -129,7 +129,7 @@ export default function Navbar({
       <nav className="navbar">
       <div className="container navbar-container">
         <Link href={user ? "/dashboard" : "/"} className="logo">
-          <span className="logo-text">SAWAH</span>
+          <span className="logo-text">Kemeta</span>
           <span className="logo-icon"><i className="fa-solid fa-pyramid"></i></span>
         </Link>
         

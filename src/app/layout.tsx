@@ -6,7 +6,7 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: "SAWAH — Discover Egypt",
+  title: "Kemeta — Discover Egypt",
   description: "AI-powered travel planning, smart maps, and souvenir marketplace for Egypt.",
   keywords: "Egypt travel, AI trip planner, Cairo, Luxor, Giza, tourism",
 };

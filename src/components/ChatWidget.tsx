@@ -14,8 +14,8 @@ export default function ChatWidget({ onClose, fullPage = false }: { onClose?: ()
   const { language } = useLanguage()
   
   const welcomeMsg = language === 'ar' 
-    ? 'مرحباً! 🌙 أنا SAWAH AI، دليلك الخبير للسياحة في مصر. اسألني عن أي شيء يخص الرحلات، الثقافة، الأسعار أو الأماكن الخفية!'
-    : 'Marhaba! 🌙 I am SAWAH AI, your expert Egypt travel guide. Ask me anything about trips, culture, prices, or hidden gems!'
+    ? 'مرحباً! 🌙 أنا Kemeta AI، دليلك الخبير للسياحة في مصر. اسألني عن أي شيء يخص الرحلات، الثقافة، الأسعار أو الأماكن الخفية!'
+    : 'Marhaba! 🌙 I am Kemeta AI, your expert Egypt travel guide. Ask me anything about trips, culture, prices, or hidden gems!'
 
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: welcomeMsg }
@@ -93,8 +93,8 @@ export default function ChatWidget({ onClose, fullPage = false }: { onClose?: ()
           <i className="fas fa-robot" style={{ color: 'var(--color-black-bg)', fontSize: '18px' }} />
         </div>
         <div>
-          <div style={{ fontWeight: 700, fontSize: '15px' }}>SAWAH AI</div>
-          <div style={{ fontSize: '11px', color: '#48bb78' }}>● Online — SAWAH Assistant</div>
+          <div style={{ fontWeight: 700, fontSize: '15px' }}>Kemeta AI</div>
+          <div style={{ fontSize: '11px', color: '#48bb78' }}>● Online — Kemeta Assistant</div>
         </div>
         {!fullPage && onClose && (
           <button onClick={onClose} style={{

@@ -124,7 +124,7 @@ export default function HomePage() {
         <div className="container footer-container">
           <div className="footer-brand">
             <h2 className="logo" style={{ marginBottom: '1rem' }}>
-              SAWAH <i className="fa-solid fa-pyramid"></i>
+              Kemeta <i className="fa-solid fa-pyramid"></i>
             </h2>
             <p>{t('hero_subtitle')}</p>
             <div className="social-links mt-4">
@@ -146,7 +146,7 @@ export default function HomePage() {
             <div className="link-group" id="contacts">
               <h4>{t('nav_contact')}</h4>
               <ul>
-                <li><i className="fa-solid fa-envelope mr-2"></i> support@sawah.com</li>
+                <li><i className="fa-solid fa-envelope mr-2"></i> support@kemeta.com</li>
                 <li><i className="fa-solid fa-phone mr-2"></i> +20 123 456 7890</li>
                 <li><i className="fa-solid fa-location-dot mr-2"></i> {t('lbl_cairo_egypt') || 'Cairo, Egypt'}</li>
               </ul>
@@ -154,7 +154,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>{t('lbl_copyright') || '© 2026 SAWAH. All rights reserved.'}</p>
+          <p>{t('lbl_copyright') || '© 2026 Kemeta. All rights reserved.'}</p>
         </div>
       </footer>
     </>

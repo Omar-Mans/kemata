@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     if (!apiKey) {
       const msg = message.toLowerCase()
       if (msg.includes('hello') || msg.includes('hi') || msg.includes('مرحبا')) {
-        return NextResponse.json({ reply: 'Marhaba! I am your SAWAH AI guide. How can I assist you today?' })
+        return NextResponse.json({ reply: 'Marhaba! I am your Kemeta AI guide. How can I assist you today?' })
       }
       return NextResponse.json({ reply: 'I am in prototype mode. Please add a Groq API Key to enable my full AI brain!' })
     }
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
         messages: [
           {
             role: 'system',
-            content: `You are SAWAH AI, an expert tourism assistant for Egypt. You are friendly, helpful, and provide accurate travel advice, cultural tips, and safety warnings. Keep responses concise and engaging. Mention prices in EGP when relevant. IMPORTANT: You MUST reply in ${targetLang} language.`
+            content: `You are Kemeta AI, an expert tourism assistant for Egypt. You are friendly, helpful, and provide accurate travel advice, cultural tips, and safety warnings. Keep responses concise and engaging. Mention prices in EGP when relevant. IMPORTANT: You MUST reply in ${targetLang} language.`
           },
           { role: 'user', content: message }
         ],

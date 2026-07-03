@@ -325,7 +325,7 @@ export default function AuthClient() {
             {/* OVERLAY LEFT: Shown when in Sign Up Mode (Switch to Sign In) */}
             <div className="auth-overlay-panel overlay-left">
               <h1 className="welcome-gold">{t('lbl_welcome_back') || 'Welcome Back'}</h1>
-              <h2 className="sawah-logo-text">SAWAH</h2>
+              <h2 className="sawah-logo-text">Kemeta</h2>
               <p>{t('lbl_welcome_desc') || 'To keep connected with us please log in with your personal info'}</p>
               <button
                 className="ghost-btn"
@@ -338,7 +338,7 @@ export default function AuthClient() {
             {/* OVERLAY RIGHT: Shown when in Sign In Mode (Switch to Sign Up) */}
             <div className="auth-overlay-panel overlay-right">
               <h1 className="welcome-gold">{t('lbl_welcome_to') || 'Welcome To'}</h1>
-              <h2 className="sawah-logo-text">SAWAH</h2>
+              <h2 className="sawah-logo-text">Kemeta</h2>
               <p>{t('lbl_signup_enjoy') || 'Enter your personal details and start your journey with us'}</p>
               <button
                 className="ghost-btn"
